@@ -36,13 +36,13 @@ Do not install the all-in-one and the phone script on the same device.
 ## The shared sheet (optional)
 
 1. Create a Google Sheet and open *Extensions → Apps Script*.
-2. Use the Apps Script code (`IZU-sheet-all.gs`, not in this repository because it contains your own sheet settings) as the only file in the project, then *Deploy → New deployment → Web app*, execute as **you**, access **Anyone**.
+2. Paste [`IZU-sheet-all.gs`](IZU-sheet-all.gs) as the **only** file in the project (it has no keys or links in it), then *Deploy → New deployment → Web app*, execute as **you**, access **Anyone**.
 3. Install the shared sheet script. On first use it asks for your web app link once per device and remembers it. **The link is never stored in this repository**; anyone who has it can write to your sheet, so do not publish it.
 
 ## Privacy
 
 - No account, no tracking, no analytics, no server of mine.
-- Lookups go straight from your browser to public sources (for example iTunes, Last.fm, Genius, MusicBrainz-style pages, search engines) to check whether an artist exists, and to `raw.githubusercontent.com` for the update check. Results are cached in your userscript manager's storage on your device.
+- Lookups go straight from your browser to public sources (for example iTunes, Last.fm, Genius, Discogs, MusicBrainz, Wikipedia and Wikidata, VocaDB, Deezer, Bandcamp, Netease and QQ Music, Bilibili, and the Bing, Baidu and DuckDuckGo search pages; the full list is the `@connect` lines at the top of the helper) to check whether an artist exists, and to `raw.githubusercontent.com` for the update check. Results are cached in your userscript manager's storage on your device.
 - The sheet log only exists if you set up your own sheet, and it only goes to your own Apps Script link.
 
 ## Limits
