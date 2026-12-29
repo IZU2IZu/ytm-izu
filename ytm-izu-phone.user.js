@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - phone host + theme (use with the helper; no all-in-one needed)
-// @version      1.4
+// @version      1.5
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @match        https://music.youtube.com/*
@@ -11,8 +11,9 @@
    a small glass pill that floats above the player, and it reads the song's main colour from the cover so everything is coloured like the song. */
 (function () {
   "use strict";
-  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.phone = "1.4"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.phone = "1.5"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   const doc = document.documentElement;
+  const cleanA = (a) => String(a || "").replace(/\s*[\u00b7\u2022]\s*IZU:OAS.*$/, "");
   const st = document.createElement("style");
   st.textContent =
     "#ytm-np{position:fixed;right:12px;bottom:150px;z-index:2147483000;display:block;max-width:calc(100vw - 16px);border-radius:16px;overflow:visible;" +
@@ -53,7 +54,7 @@
     const md = navigator.mediaSession && navigator.mediaSession.metadata;
     if (!(md && md.title)) { np.style.display = "none"; return; }
     np.style.display = "block";
-    const r = findArtist(md.artist || ""), h = np.offsetHeight || 59;
+    const r = findArtist(cleanA(md.artist)), h = np.offsetHeight || 59;
     if (r) { np.style.top = Math.max(8, Math.round(r.top - 2)) + "px"; np.style.bottom = "auto"; np.style.transformOrigin = "100% 0"; np.style.opacity = "1"; }
     else { np.style.top = "auto"; np.style.bottom = "78px"; np.style.transformOrigin = "100% 100%"; np.style.opacity = ".95"; }
   }
@@ -182,4 +183,13 @@
     }
     requestAnimationFrame(frame);
   })();
+
+  // ---------- lock screen / notification: the score goes next to the artist ("ORT Music · IZU:OAS 62") ----------
+  let lockOn = true; try { lockOn = localStorage.getItem("izuLock") !== "0"; } catch (e) {}
+  setInterval(() => {
+    const md = navigator.mediaSession && navigator.mediaSession.metadata; if (!md || !md.title) return;
+    let sc = null; try { sc = JSON.parse(doc.getAttribute("data-izu-score") || "null"); } catch (e) {}
+    const base = cleanA(md.artist), want = lockOn && sc && sc.t === md.title && typeof sc.v === "number" ? base + " \u00b7 IZU:OAS " + sc.v : base;
+    if (md.artist !== want) { try { md.artist = want; } catch (e) {} }
+  }, 1500);
 })();

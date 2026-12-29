@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - shared sheet
 // @namespace    izu
-// @version      2.8
+// @version      2.9
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-shared-sheet.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-shared-sheet.user.js
 // @description  Sends each finished IZU:OAS score to a shared Google Sheet and shows what the sheet already knows. Needs the "year lookup (helper)" script.
@@ -16,7 +16,7 @@
 // ==/UserScript==
 (function () {
   "use strict";
-  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.sheet = "2.8"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.sheet = "2.9"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   // The link of your Apps Script is NOT in this file (so the file can live in a public place). It is asked once per device and remembered.
   let SHEET_URL = ""; try { SHEET_URL = GM_getValue("izuSheetUrl", ""); } catch (e) {}
   if (!/^https:\/\/script\.google\.com\/macros\/s\//.test(SHEET_URL)) {
@@ -26,6 +26,7 @@
   }
 
   const ytWin = (typeof unsafeWindow !== "undefined" && unsafeWindow) || window;
+  const cleanA = (a) => String(a || "").replace(/\s*[\u00b7\u2022]\s*IZU:OAS.*$/, "");   // the phone script may add "· IZU:OAS 62" for the lock screen
   const nk = (k) => String(k).toLowerCase().replace(/[\s\u3000]+/g, "");          // same key the helper uses for the queue
   const sq = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const same = (a, b) => { a = sq(a); b = sq(b); return !!a && !!b && (a === b || a.includes(b) || b.includes(a)); };
@@ -93,7 +94,7 @@
     for (const sel of ["ytmusic-track-info .byline", "ytmusic-player-bar .byline", "ytmusic-miniplayer .byline", ".byline"]) {
       const e = document.querySelector(sel), y = e && ok(e.textContent); if (y) return y;
     }
-    try { const y = JSON.parse(document.documentElement.getAttribute("data-izu-year") || "null"); if (y && y.key === md.title + "|" + (md.artist || "") && y.year) return y.year; } catch (e) {}
+    try { const y = JSON.parse(document.documentElement.getAttribute("data-izu-year") || "null"); if (y && y.key === md.title + "|" + cleanA(md.artist) && y.year) return y.year; } catch (e) {}
     return 0;
   }
   // Every finished check of the playing song becomes a pending row. It is sent once the score has stayed the same for 20 s AND the year and the
@@ -106,7 +107,7 @@
     const now = Date.now();
     if (md && md.title && vd.videoId && same(vd.title, md.title) && !sent.has(vd.videoId)) {
       let q; try { q = JSON.parse(document.documentElement.getAttribute("data-izu-q") || "null"); } catch (e) { q = null; }
-      const key = md.title + "|" + (md.artist || ""), e = q && q.m && q.m[nk(key)];
+      const key = md.title + "|" + cleanA(md.artist), e = q && q.m && q.m[nk(key)];
       const bd = document.getElementById("izu-verdict");              // a tag you set yourself (Shift+click) shows "SS" on the badge: never share that, it is your opinion, not a check
       const manual = bd && /(^|\s)SS(\s|$)/.test(bd.textContent || "");
       let found = -1; try { const f = String(document.documentElement.getAttribute("data-izu-found") || "").split("\t"); if (f[0] === key) found = +f[1] || 0; } catch (er) {}
@@ -114,7 +115,7 @@
         const p = pending[vd.videoId] || (pending[vd.videoId] = { first: now, since: now, v: e[0] });
         if (p.v !== e[0]) { p.v = e[0]; p.since = now; }               // the score moved (more checks finished): wait again
         const year = yearNow(md);
-        p.md = { title: md.title, artist: md.artist || "" }; p.vd = { author: vd.author || "", channelId: vd.channelId || "" }; p.year = year; p.found = found; p.sure = e[1] === 1 ? 1 : 0;
+        p.md = { title: md.title, artist: cleanA(md.artist) }; p.vd = { author: vd.author || "", channelId: vd.channelId || "" }; p.year = year; p.found = found; p.sure = e[1] === 1 ? 1 : 0;
       } else if (manual && pending[vd.videoId]) delete pending[vd.videoId];
     }
     for (const id in pending) {
@@ -163,7 +164,7 @@
   }
   // tell the helper what the sheet already knows about this song, so it can compare it with its own result (and settle an incomplete check)
   function publish() {
-    let key = "", id = ""; try { const md = navigator.mediaSession && navigator.mediaSession.metadata; if (md && md.title) key = md.title + "|" + (md.artist || ""); const mp = ytWin.document.getElementById("movie_player"); id = mp.getPlayerResponse().videoDetails.videoId; } catch (e) {}
+    let key = "", id = ""; try { const md = navigator.mediaSession && navigator.mediaSession.metadata; if (md && md.title) key = md.title + "|" + cleanA(md.artist); const mp = ytWin.document.getElementById("movie_player"); id = mp.getPlayerResponse().videoDetails.videoId; } catch (e) {}
     const s = id && shared[id], cur = document.documentElement.getAttribute("data-izu-sheet");
     const val = key && s ? JSON.stringify({ key, v: Math.round(+s[0]) || 0, n: Math.max(1, Math.floor(+s[1]) || 1) }) : "";
     if (val) { if (cur !== val) document.documentElement.setAttribute("data-izu-sheet", val); } else if (cur) document.documentElement.removeAttribute("data-izu-sheet");

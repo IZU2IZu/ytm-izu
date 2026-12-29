@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.30
+// @version      4.31
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -1212,7 +1212,7 @@
   }
   const nowKey = () => {
     const md = navigator.mediaSession && navigator.mediaSession.metadata;
-    return md && md.title ? { key: md.title + "|" + (md.artist || ""), title: md.title, artist: md.artist || "" } : null;
+    return md && md.title ? (() => { const ar = String(md.artist || "").replace(/\s*[\u00b7\u2022]\s*IZU:OAS.*$/, ""); return { key: md.title + "|" + ar, title: md.title, artist: ar }; })() : null;   // the phone script may add "· IZU:OAS 62" to the artist for the lock screen: not part of the name
   };
   async function tick() {
     const n = nowKey();
@@ -1998,6 +1998,7 @@
     lastJudge = j;
     try { const R = aiState && aiState.key === n.key && aiState.status === "done" ? aiState : null; if (R) document.documentElement.setAttribute("data-izu-found", n.key + "\t" + (R.report || []).filter((x) => x && x.st === "found").length); } catch (e) {}   // for the shared-sheet script: how many sources found something for this song
     const v = j.oas;
+    try { const de = document.documentElement; if (typeof v === "number") de.setAttribute("data-izu-score", JSON.stringify({ t: n.title, v: Math.round(v), m: !!j.manual })); else de.removeAttribute("data-izu-score"); } catch (e) {}   // the phone script puts it on the lock screen
     const lbl = (j.voc ? "♪ Vocaloid" : typeof v === "number" ? oasLabel(v) : LOOK[j.kind][0]) + (j.manual ? " SS" : typeof v === "number" ? " IZU:OAS " + v : "") + (j.kind === "cover" ? " ♪" : "") + (j.warn ? " ⚠" : "");
     let spec;
     if (j.manual) spec = { mode: "tag", top: v >= 50 ? "AI" : "HC", bot: "ss", label: lbl };                 // you set it yourself: HC (human crafted) or AI, with "ss" under it

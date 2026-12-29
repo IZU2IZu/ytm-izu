@@ -1,7 +1,7 @@
 {
-  "lookup": "4.30",
+  "lookup": "4.31",
   "all": "5.5",
-  "sheet": "2.8",
-  "phone": "1.4",
-  "note": "update checker, phone particles"
+  "sheet": "2.9",
+  "phone": "1.5",
+  "note": "phone lock screen shows IZU:OAS"
 }
