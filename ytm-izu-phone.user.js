@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - phone host + theme (use with the helper; no all-in-one needed)
-// @version      1.3
+// @version      1.4
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @match        https://music.youtube.com/*
@@ -11,6 +11,7 @@
    a small glass pill that floats above the player, and it reads the song's main colour from the cover so everything is coloured like the song. */
 (function () {
   "use strict";
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.phone = "1.4"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   const doc = document.documentElement;
   const st = document.createElement("style");
   st.textContent =
@@ -149,4 +150,36 @@
     const a = md && md.artwork && md.artwork.length ? md.artwork[md.artwork.length - 1].src : "";
     if (a && a !== lastArt) { lastArt = a; readCover(a.replace(/=w\d+-h\d+[^&]*/, "=w96-h96")); }
   }, 1000);
+
+  // ---------- the galaxy particles, light version: soft glowing dots and small four-point stars drifting up in the song's colour ----------
+  (function particles() {
+    const cv = document.createElement("canvas"); cv.id = "izu-pcv"; cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none";
+    const g = cv.getContext("2d"); let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const N = 34, P = [];
+    const size = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const mk = (init) => ({ x: Math.random() * W, y: init ? Math.random() * H : H + 12, r: 1 + Math.random() * 2.6, v: 6 + Math.random() * 16, d: (Math.random() - .5) * 8, a: .25 + Math.random() * .55, star: Math.random() < .16, ph: Math.random() * 6.28, dh: (Math.random() - .5) * 40 });
+    size(); for (let i = 0; i < N; i++) P.push(mk(true));
+    addEventListener("resize", size);
+    let last = performance.now();
+    function frame(t) {
+      requestAnimationFrame(frame);
+      if (document.hidden) { last = t; return; }
+      const dt = Math.min(.05, (t - last) / 1000); last = t;
+      if (!cv.isConnected && document.body) document.body.prepend(cv);
+      const M = window.__izuMain || { h: 250, amt: .4 }, sat = Math.round(30 + 60 * M.amt);
+      g.clearRect(0, 0, W, H);
+      for (const p of P) {
+        p.y -= p.v * dt; p.x += p.d * dt; p.ph += dt * 1.6;
+        if (p.y < -12) Object.assign(p, mk(false));
+        const al = p.a * (.6 + .4 * Math.sin(p.ph)), col = "hsla(" + Math.round(M.h + p.dh) + "," + sat + "%,78%,";
+        if (p.star) {
+          const r = p.r * 3; g.fillStyle = col + al + ")"; g.beginPath();
+          g.moveTo(p.x, p.y - r); g.quadraticCurveTo(p.x, p.y, p.x + r, p.y); g.quadraticCurveTo(p.x, p.y, p.x, p.y + r); g.quadraticCurveTo(p.x, p.y, p.x - r, p.y); g.quadraticCurveTo(p.x, p.y, p.x, p.y - r); g.fill();
+        } else {
+          const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); gr.addColorStop(0, col + al + ")"); gr.addColorStop(1, col + "0)"); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r * 4, 0, 6.2832); g.fill();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  })();
 })();

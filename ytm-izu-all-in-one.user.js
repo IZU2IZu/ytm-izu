@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - all in one (grid, HD covers, particles, galaxy glass, theme colour, galaxy bars)
-// @version      5.4-frame
+// @version      5.5
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @match        https://music.youtube.com/*
@@ -12,6 +12,7 @@
    PART 1: grid, covers, particles, chips, IZU, galaxy glass, floating crystals
    ================================================================== */
 (function () {
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.all = "5.5"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   /* ================= SETTINGS ================= */
   const COUNT = 90;            // default particle amount (the +/- buttons change it and it is remembered)
   const COUNT_STEP = 15;

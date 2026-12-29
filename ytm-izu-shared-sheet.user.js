@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - shared sheet
 // @namespace    izu
-// @version      2.7
+// @version      2.8
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-shared-sheet.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-shared-sheet.user.js
 // @description  Sends each finished IZU:OAS score to a shared Google Sheet and shows what the sheet already knows. Needs the "year lookup (helper)" script.
@@ -16,6 +16,7 @@
 // ==/UserScript==
 (function () {
   "use strict";
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.sheet = "2.8"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   // The link of your Apps Script is NOT in this file (so the file can live in a public place). It is asked once per device and remembered.
   let SHEET_URL = ""; try { SHEET_URL = GM_getValue("izuSheetUrl", ""); } catch (e) {}
   if (!/^https:\/\/script\.google\.com\/macros\/s\//.test(SHEET_URL)) {

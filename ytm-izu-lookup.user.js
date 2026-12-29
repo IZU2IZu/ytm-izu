@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.29
+// @version      4.30
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -12,6 +12,8 @@
 // @grant        GM_setValue
 // @grant        GM_deleteValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_info
+// @connect      raw.githubusercontent.com
 // @grant        unsafeWindow
 // @connect      itunes.apple.com
 // @connect      music.163.com
@@ -1703,7 +1705,11 @@
       const age = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago"; };
       const info = mk("div", "margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.7;", (St ? (St.memAt ? "Check: remembered from " + age(St.memAt) + " (the web search is not repeated for a week)" : "Check: done in this session") + ", " + (St.report || []).filter((x) => x && x.st === "found").length + " of " + (St.report || []).length + " sources found something" : "Check: not finished") + ". Note from the other script: " + (flx ? "yes" : (() => { try { const raw = document.documentElement.getAttribute("data-izu-flag"); if (!raw) return "nothing published at all (either the all-in-one is an old version, or it sees no AI hint for this song)"; const o = JSON.parse(raw); return "published for \u201c" + o.key + "\u201d, which does not match \u201c" + (nk0 ? nk0.key : "?") + "\u201d"; } catch (e) { return "unreadable"; } })()) + ".");
       panel.appendChild(info);
-      const again = mk("div", "margin-top:6px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check again from scratch"); again.addEventListener("click", (ev) => { ev.stopPropagation(); recheck(); }); panel.appendChild(again); }
+      { const ut = mk("div", "margin-top:12px;font-size:11.5px;line-height:1.5;opacity:.8;", updText()), ua = mk("div", "margin-top:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check for updates");
+        const paint = () => { ut.textContent = updText(); ut.style.color = upd.list.length ? "#ffd479" : ""; ua.textContent = upd.list.length ? "Update now" : "Check for updates"; };
+        ua.addEventListener("click", (ev) => { ev.stopPropagation(); if (upd.list.length) { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); } else checkUpdates(true); });
+        upd.subs = upd.subs.slice(-2); upd.subs.push(paint); paint(); panel.appendChild(ut); panel.appendChild(ua); if (!upd.at && !upd.busy) checkUpdates(true); }
+      const again = mk("div", "margin-top:10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check again from scratch"); again.addEventListener("click", (ev) => { ev.stopPropagation(); recheck(); }); panel.appendChild(again); }
     { const fl = flagOf(nowKey()); if (fl) panel.appendChild(mk("div", "margin-top:10px;font-size:12px;line-height:1.45;", "⚑ " + fl.t)); }
     { const sx = sheetOf(nowKey());
       if (sx && typeof v === "number") {
@@ -2057,6 +2063,65 @@
   setInterval(() => { try { trackCurrent(); autoSkipTick(); } catch (e) {} }, 500);
   publishQ();
   try { GM_registerMenuCommand("IZU: auto-skip number (0 = off)", () => { const r = prompt("Skip every song with IZU:OAS at or above this number (1-100). 0 = off.", String(skipAt)); if (r !== null) setSkipAt(r); }); } catch (e) {}
+
+
+  // ---------- updates: the versions on GitHub against the ones installed on this device (all scripts that are installed here) ----------
+  const UPD_BASE = "https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/";
+  const UPD_FILES = { lookup: "ytm-izu-lookup.user.js", all: "ytm-izu-all-in-one.user.js", sheet: "ytm-izu-shared-sheet.user.js", phone: "ytm-izu-phone.user.js" };
+  const UPD_NAMES = { lookup: "helper", all: "all-in-one", sheet: "shared sheet", phone: "phone script" };
+  const upd = { at: 0, list: [], err: "", busy: false, note: "", subs: [] };
+  const verNum = (v) => (String(v).match(/\d+(?:\.\d+)*/) || ["0"])[0].split(".").map(Number);
+  const isNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+  function myVersions() {
+    const o = {}; try { o.lookup = GM_info.script.version; } catch (e) {}
+    try { Object.assign(o, JSON.parse(document.documentElement.getAttribute("data-izu-ver") || "{}")); } catch (e) {}
+    return o;
+  }
+  function updText() {
+    if (upd.busy) return "Checking for updates...";
+    if (upd.err) return "Update check failed (" + upd.err + ").";
+    if (!upd.at) return "Updates: not checked yet.";
+    const m = Math.round((Date.now() - upd.at) / 60000), when = m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
+    return upd.list.length ? "Update available: " + upd.list.map((u) => UPD_NAMES[u.k] + " " + u.from + " \u2192 " + u.to).join(", ") + (upd.note ? " (" + upd.note + ")" : "") : "Everything is up to date (checked " + when + ").";
+  }
+  const updTell = () => { for (const f of upd.subs.slice()) { try { f(); } catch (e) {} } };
+  function checkUpdates(force) {
+    if (upd.busy) return; upd.busy = true; upd.err = ""; updTell();
+    try {
+      GM_xmlhttpRequest({ method: "GET", url: UPD_BASE + "versions.json?t=" + Date.now(), timeout: 15000, headers: { "Cache-Control": "no-cache" },
+        onload: (r) => {
+          upd.busy = false;
+          try {
+            if (r.status !== 200) throw new Error("HTTP " + r.status);
+            const rem = JSON.parse(r.responseText), mine = myVersions(); upd.list = []; upd.note = String(rem.note || "");
+            for (const k of Object.keys(UPD_FILES)) if (mine[k] && rem[k] && isNewer(rem[k], mine[k])) upd.list.push({ k, from: String(mine[k]), to: String(rem[k]) });
+            upd.at = Date.now();
+            const sig = upd.list.map((u) => u.k + u.to).join(",");
+            if (upd.list.length && (force || sig !== (load("izuUpdSeen").v || ""))) updToast(sig);
+          } catch (e) { upd.err = String(e.message || e).slice(0, 60); }
+          updTell();
+        },
+        onerror: () => { upd.busy = false; upd.err = "no connection"; updTell(); }, ontimeout: () => { upd.busy = false; upd.err = "timeout"; updTell(); } });
+    } catch (e) { upd.busy = false; upd.err = "not allowed"; updTell(); }
+  }
+  function updToast(sig) {
+    const old = document.getElementById("izu-upd-toast"); if (old) old.remove();
+    const M = ytWin.__izuMain || {}, h = Math.round(M.h == null ? 250 : M.h), sa = Math.round(10 + 50 * (M.amt == null ? .5 : M.amt));
+    const el = document.createElement("div"); el.id = "izu-upd-toast";
+    el.style.cssText = "position:fixed;top:14px;right:14px;z-index:2147483600;max-width:min(360px,calc(100vw - 28px));padding:14px 16px;border-radius:18px;color:#fff;font:500 13px/1.45 system-ui,sans-serif;" +
+      "background:linear-gradient(160deg,hsla(" + h + "," + sa + "%,20%,.88),hsla(" + h + "," + sa + "%,9%,.9));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);" +
+      "box-shadow:inset 0 0 0 1px hsla(" + h + "," + sa + "%,75%,.35),0 12px 36px rgba(0,0,0,.5);opacity:0;transform:translateY(-8px);transition:opacity .35s ease,transform .35s ease";
+    const t = document.createElement("div"); t.style.cssText = "font-weight:700;font-size:14px;margin-bottom:4px"; t.textContent = "Update available"; el.appendChild(t);
+    const b = document.createElement("div"); b.style.cssText = "opacity:.85;margin-bottom:10px"; b.textContent = upd.list.map((u) => UPD_NAMES[u.k] + " " + u.from + " \u2192 " + u.to).join("\n") + (upd.note ? "\n" + upd.note : ""); b.style.whiteSpace = "pre-line"; el.appendChild(b);
+    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px"; el.appendChild(row);
+    const btn = (txt, strong, fn) => { const x = document.createElement("div"); x.textContent = txt; x.style.cssText = "padding:7px 14px;border-radius:12px;cursor:pointer;font-weight:600;background:" + (strong ? "hsla(" + h + "," + sa + "%,72%,.95);color:#111" : "rgba(255,255,255,.12)"); x.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); }); row.appendChild(x); };
+    const close = () => { el.style.opacity = "0"; el.style.transform = "translateY(-8px)"; setTimeout(() => el.remove(), 400); };
+    btn("Update", true, () => { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); save("izuUpdSeen", { v: sig }); close(); });
+    btn("Later", false, () => { save("izuUpdSeen", { v: sig }); close(); });
+    (document.body || document.documentElement).appendChild(el); requestAnimationFrame(() => { el.style.opacity = "1"; el.style.transform = "none"; });
+  }
+  setTimeout(() => checkUpdates(false), 25000);
+  setInterval(() => { if (Date.now() - upd.at > 6 * 3600 * 1000) checkUpdates(false); }, 10 * 60 * 1000);
 
   setInterval(() => { try { updateBadge(); } catch (e) {} }, 700);
 })();
