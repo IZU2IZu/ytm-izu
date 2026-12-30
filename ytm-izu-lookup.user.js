@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.40
+// @version      4.41
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -551,6 +551,9 @@
     input.click();
   }
   try {
+    GM_registerMenuCommand("IZU: open settings", () => { panelTab = "set"; showPanel(); });
+    GM_registerMenuCommand("IZU: Full IZU look", () => fxSetAll(true));
+    GM_registerMenuCommand("IZU: Original look (score diamond only)", () => fxSetAll(false));
     GM_registerMenuCommand("IZU: save backup file", saveBackup);
     GM_registerMenuCommand("IZU: load backup file", loadBackup);
   } catch (e) {}
@@ -2184,10 +2187,24 @@
     b._stripOff = () => { clearTimeout(idle); document.removeEventListener("mousedown", away, true); document.removeEventListener("keydown", key, true); };
   }
   function closeStrip(b) { const st = b._strip; if (!st) return; b._strip = null; if (b._stripOff) b._stripOff(); try { const an = st.animate([{ opacity: 1, transform: "scaleX(1)" }, { opacity: 0, transform: "scaleX(.1)" }], { duration: 260, easing: APPLE, fill: "forwards" }); an.onfinish = () => st.remove(); } catch (e) { st.remove(); } }
+  // Without the all-in-one / phone script ("Original look") the diamond floats next to the song name in YouTube Music's own player bar.
+  function stockHost() {
+    const bar = document.querySelector("ytmusic-player-bar"); if (!bar || !document.body) return null;
+    let h = document.getElementById("izu-stock-host");
+    if (!h) { h = document.createElement("div"); h.id = "izu-stock-host"; h.style.cssText = "position:fixed;z-index:2147483000;display:flex;align-items:center;pointer-events:none;"; document.body.appendChild(h); }
+    const br = bar.getBoundingClientRect();
+    let right = 0; const info = bar.querySelector(".content-info-wrapper") || bar.querySelector(".middle-controls");
+    for (const el of bar.querySelectorAll(".content-info-wrapper .title, .content-info-wrapper .byline, .content-info-wrapper yt-formatted-string")) {
+      try { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); if (r.width > 0 && r.right > right) right = r.right; } catch (e) {}
+    }
+    if (!right && info) { const r = info.getBoundingClientRect(); right = r.left + Math.min(r.width, 160); }
+    h.style.left = Math.round(Math.min(Math.max(right + 6, 8), innerWidth - 80)) + "px"; h.style.top = Math.round(br.top) + "px"; h.style.height = Math.round(br.height) + "px";
+    return h;
+  }
   function updateBadge() {
     const np = document.getElementById("ytm-np");
     // with the all-in-one / phone script the diamond sits in their song block; without them (the "Original look") it sits in YouTube Music's own player bar, after the artist line
-    const row = np ? np.children[1] : (document.querySelector("ytmusic-player-bar .byline-wrapper") || document.querySelector("ytmusic-player-bar .content-info-wrapper"));
+    const row = np ? np.children[1] : stockHost();
     const n = nowKey();
     if (!row || !n) return;
     if (!badge || !badge.isConnected) {
@@ -2214,7 +2231,7 @@
       row.appendChild(badge);
     }
     if (badge.parentNode !== row) row.appendChild(badge);
-    badge.style.zoom = np ? "" : ".58"; badge.style.margin = np ? "0 8px" : "-14px 10px";
+    badge.style.zoom = np ? "" : ".62"; badge.style.margin = np ? "0 8px" : "0 4px";
     document.documentElement.setAttribute("data-izu-gem", "1");                 // the indicator is here: the other script hides its little "AI" pill
     const j = judge(n);
     lastJudge = j;

@@ -1,7 +1,7 @@
 {
-  "lookup": "4.40",
+  "lookup": "4.41",
   "all": "5.8",
   "sheet": "2.9",
   "phone": "1.7",
-  "note": "Original look: everything off leaves YouTube Music untouched, with the score diamond in the player bar"
+  "note": "Original look: the diamond floats next to the song name in the player bar; menu commands to switch looks"
 }
