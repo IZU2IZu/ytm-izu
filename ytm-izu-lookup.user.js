@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.33
+// @version      4.34
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -1684,7 +1684,7 @@
       head.appendChild(right);
       panel.appendChild(head);
       // the scale is a strip of crystal facets, like the galaxy bar: lit up to the score
-      const N = 36, strip = mk("div", "position:relative;display:flex;height:12px;margin:20px 0 16px;");
+      const N = 36, strip = mk("div", "position:relative;display:flex;height:12px;margin:20px 0 16px;"); strip.setAttribute("data-izu", "strip");
       for (let i = 0; i < N; i++) {
         const lit = ((i + 0.5) / N) * 100 <= v;
         const f = mk("div", "flex:1;margin-left:" + (i ? "-2px" : "0") + ";clip-path:polygon(" + (i % 2 ? "0 0,100% 0,50% 100%" : "0 100%,50% 0,100% 100%") + ");background:hsl(" + hue2((i / (N - 1)) * 100) + ",62%,56%);opacity:" + (lit ? ".9" : ".12") + ";");
@@ -1772,16 +1772,34 @@
     }
     { const nk0 = nowKey(), St = nk0 && aiState && aiState.key === nk0.key && aiState.status === "done" ? aiState : null, flx = flagOf(nk0);
       const age = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago"; };
-      const info = mk("div", "margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.7;", (St ? (St.memAt ? "Check: remembered from " + age(St.memAt) + " (the web search is not repeated for a week)" : "Check: done in this session") + ", " + (St.report || []).filter((x) => x && x.st === "found").length + " of " + (St.report || []).length + " sources found something" : "Check: not finished") + ". Note from the other script: " + (flx ? "yes" : (() => { try { const raw = document.documentElement.getAttribute("data-izu-flag"); if (!raw) return "nothing published at all (either the all-in-one is an old version, or it sees no AI hint for this song)"; const o = JSON.parse(raw); return "published for \u201c" + o.key + "\u201d, which does not match \u201c" + (nk0 ? nk0.key : "?") + "\u201d"; } catch (e) { return "unreadable"; } })()) + ".");
-      panel.appendChild(info);
-      { const ut = mk("div", "margin-top:12px;font-size:11.5px;line-height:1.5;opacity:.8;", updText()), ua = mk("div", "margin-top:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check for updates");
-        const paint = () => { ut.textContent = updText(); ut.style.color = upd.list.length ? "#ffd479" : ""; ua.textContent = upd.list.length ? "Update now" : "Check for updates"; };
-        ua.addEventListener("click", (ev) => { ev.stopPropagation(); if (upd.list.length) { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); } else checkUpdates(true); });
-        { const am = mk("div", "margin-top:12px;font-size:11.5px;line-height:1.5;opacity:.8;", "My art: " + artPool().length + " pictures in your pool."), line = (t, fn) => { const e = mk("div", "margin-top:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", t); e.addEventListener("click", (ev) => { ev.stopPropagation(); am.textContent = fn() || ""; }); return e; };
-          panel.appendChild(am); panel.appendChild(line("Save this cover to my art pool", artSave)); panel.appendChild(line(artMap()[artKey()] ? "Use the original cover for this song" : "Use my art for this song", () => (artMap()[artKey()] ? artUse(false) : artUse(true)))); }
-        { const rp = mk("div", "margin-top:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Report this channel / artist to the community list"); rp.addEventListener("click", (ev) => { ev.stopPropagation(); window.open(reportUrl(nowKey()), "_blank"); }); panel.appendChild(rp); }
-        upd.subs = upd.subs.slice(-2); upd.subs.push(paint); paint(); panel.appendChild(ut); panel.appendChild(ua); if (!upd.at && !upd.busy) checkUpdates(true); }
-      const again = mk("div", "margin-top:10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check again from scratch"); again.addEventListener("click", (ev) => { ev.stopPropagation(); recheck(); }); panel.appendChild(again); }
+      const info = mk("div", "font-size:11.5px;line-height:1.5;opacity:.75;", (St ? (St.memAt ? "Check: remembered from " + age(St.memAt) + " (the web search is not repeated for a week)" : "Check: done in this session") + ", " + (St.report || []).filter((x) => x && x.st === "found").length + " of " + (St.report || []).length + " sources found something" : "Check: not finished") + ". Note from the other script: " + (flx ? "yes" : (() => { try { const raw = document.documentElement.getAttribute("data-izu-flag"); if (!raw) return "nothing published at all (either the all-in-one is an old version, or it sees no AI hint for this song)"; const o = JSON.parse(raw); return "published for \u201c" + o.key + "\u201d, which does not match \u201c" + (nk0 ? nk0.key : "?") + "\u201d"; } catch (e) { return "unreadable"; } })()) + ".");
+      // ---- the action bar: everything you can DO, right under the score (no scrolling, no hunting) ----
+      const note = mk("div", "min-height:16px;margin-top:8px;font-size:11.5px;line-height:1.4;opacity:.85;", "");
+      const bar = mk("div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 0;");
+      const btn = (glyph, label, tip, fn, hot) => {
+        const b = mk("div", "min-width:0;box-sizing:border-box;padding:8px 6px 7px;border-radius:12px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s ease,transform .12s ease;background:" + HS(55, hot ? 40 : 26, hot ? .55 : .32) + ";box-shadow:inset 0 0 0 1px " + HS(60, 78, hot ? .55 : .22) + ";", null, tip);
+        b.appendChild(mk("div", "font-size:17px;line-height:1.1;", glyph)); b.appendChild(mk("div", "font-size:11px;font-weight:600;letter-spacing:.3px;margin-top:3px;white-space:nowrap;", label));
+        b.addEventListener("pointerdown", () => { b.style.transform = "scale(.95)"; }); b.addEventListener("pointerup", () => { b.style.transform = ""; }); b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); const t = fn(b); if (typeof t === "string") note.textContent = t; });
+        bar.appendChild(b); return b;
+      };
+      const markWord = lastJudge && lastJudge.manual ? (v >= 50 ? "AI" : "Human") : "Auto";
+      btn("\u25c7", "Mark: " + markWord, "Set it yourself: automatic, then human, then AI (SS)", () => { const cur = nowKey(); if (!cur || !lastJudge) return; if (curRelay && curRelay.on && curRelay.who) cycleMarkKey(nameKey(curRelay.who)); else cycleMark(cur.artist, lastJudge.cid); updateBadge(); renderPanel(); });
+      btn("\u21bb", "Re-check", "Throw away the remembered result and run the whole check again", () => { recheck(); return "Checking again from scratch\u2026"; });
+      btn("\u2606", "Save cover", "Add this song's cover to your art pool", () => artSave());
+      btn("\u25a3", artMap()[artKey()] ? "Original" : "My art", artMap()[artKey()] ? "Show this song's own cover again" : "Show a picture from your art pool instead of this song's cover", () => { const t = artMap()[artKey()] ? artUse(false) : artUse(true); renderPanel(); return t; });
+      btn("\u2691", "Report", "Report this channel / artist to the shared community list (opens GitHub)", () => { window.open(reportUrl(nowKey()), "_blank"); });
+      const ub = btn("\u21e1", "Updates", "Check whether a newer version is on GitHub", () => { if (upd.list.length) { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); return; } checkUpdates(true); return "Checking for updates\u2026"; });
+      const paintU = () => { const lab = ub.children[1]; lab.textContent = upd.list.length ? "Update!" : "Updates"; ub.style.boxShadow = "inset 0 0 0 1px " + (upd.list.length ? "#ffd479" : HS(60, 78, .22)); if (!upd.busy && upd.at && note.textContent.indexOf("Checking for updates") === 0) note.textContent = updText(); };
+      upd.subs = upd.subs.slice(-2); upd.subs.push(paintU); paintU(); if (!upd.at && !upd.busy) checkUpdates(false);
+      const strip0 = panel.querySelector("[data-izu=strip]"), anchor = strip0 || panel.firstChild;
+      const wrap = mk("div", "margin:4px 0 6px;"); wrap.appendChild(bar); wrap.appendChild(note);
+      panel.insertBefore(wrap, anchor ? anchor.nextSibling : null);
+      // ---- technical details, folded away ----
+      const tech = mk("div", "display:none;margin-top:6px;"); tech.appendChild(info); tech.appendChild(mk("div", "margin-top:6px;font-size:11.5px;line-height:1.5;opacity:.75;", updText()));
+      const tt = mk("div", "margin-top:16px;font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;opacity:.7;", "Technical details \u25b8");
+      tt.addEventListener("click", (ev) => { ev.stopPropagation(); const open = tech.style.display === "none"; tech.style.display = open ? "block" : "none"; tt.textContent = "Technical details " + (open ? "\u25be" : "\u25b8"); });
+      panel.appendChild(tt); panel.appendChild(tech); }
     { const fl = flagOf(nowKey()); if (fl) panel.appendChild(mk("div", "margin-top:10px;font-size:12px;line-height:1.45;", "⚑ " + fl.t)); }
     { const sx = sheetOf(nowKey());
       if (sx && typeof v === "number") {
