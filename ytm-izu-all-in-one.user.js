@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - all in one (grid, HD covers, particles, galaxy glass, theme colour, galaxy bars)
-// @version      5.7
+// @version      5.8
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @match        https://music.youtube.com/*
@@ -21,8 +21,13 @@ function fxLoad() {
   } catch (e) {}
 }
 fxLoad(); setInterval(fxLoad, 600); window.addEventListener("storage", fxLoad);
+// "Original look": with every switch off this script does nothing visual at all (YouTube Music stays as YouTube made it; the helper still shows the score).
+// Crossing that line in either direction reloads the page once, because the layout work cannot be taken back cleanly while the page is running.
+const VANILLA = !Object.keys(FX).some((k) => FX[k]);
+window.addEventListener("izu-fx", () => { if (!Object.keys(FX).some((k) => FX[k]) !== VANILLA) setTimeout(() => location.reload(), 500); });
 (function () {
-  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.all = "5.5"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.all = (() => { try { return GM_info.script.version; } catch (e) { return "5.7"; } })(); d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
+  if (VANILLA) return;
   /* ================= SETTINGS ================= */
   const COUNT = 90;            // default particle amount (the +/- buttons change it and it is remembered)
   const COUNT_STEP = 15;
@@ -3706,6 +3711,7 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
    PART 2: built-in theme colour (replaces the Themesong extension)
    ================================================================== */
 (function () {
+  if (VANILLA) return;
   /* ================= SETTINGS ================= */
   const THEME_HOME = true;      // true = the colour covers the whole site (home, search, playlists). false = player page only
   const LIGHT_TOP = 24;         // lightness (%) at the top of the gradient
@@ -4083,6 +4089,7 @@ html.izu-theme.izu-player ytmusic-app-layout #player-bar-background {
    ================================================================== */
 // Works together with "YTM all-in-one": it adds to the song block (#ytm-np) that script puts under the cover.
 (function () {
+  if (VANILLA) return;
   /* ================= SETTINGS ================= */
   const BAR_H = 10;          // thickness of the progress and volume bars (px)
   const STARS = 70;          // twinkling stars inside each bar

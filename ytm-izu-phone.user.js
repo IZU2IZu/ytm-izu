@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - phone host + theme (use with the helper; no all-in-one needed)
-// @version      1.6
+// @version      1.7
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @match        https://music.youtube.com/*
@@ -11,8 +11,12 @@
    a small glass pill that floats above the player, and it reads the song's main colour from the cover so everything is coloured like the song. */
 (function () {
   "use strict";
-  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.phone = "1.5"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
+  try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.phone = (() => { try { return GM_info.script.version; } catch (e) { return "1.7"; } })(); d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   const doc = document.documentElement;
+  // "Original look": every switch in the Settings page is off, so the page is left as YouTube made it (only the score pill stays)
+  const fxAllOff = () => { try { const o = JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; return ["square", "bars", "bar", "particles", "shapes", "tracks", "stars", "adapt"].every((k) => o[k] === false); } catch (e) { return false; } };
+  const VAN = fxAllOff();
+  setInterval(() => { if (fxAllOff() !== VAN) location.reload(); }, 800);
   const cleanA = (a) => String(a || "").replace(/\s*[\u00b7\u2022]\s*IZU:OAS.*$/, "");
   const st = document.createElement("style");
   st.textContent =
@@ -73,7 +77,7 @@
   const bgA = document.createElement("div"), bgB = document.createElement("div"); bgA.id = "izu-bgA"; bgB.id = "izu-bgB"; bgB.style.opacity = "0";
   let front = bgA, backL = bgB, lastBg = "";
   function paintTheme() {
-    const M = window.__izuMain; if (!M) return;
+    const M = window.__izuMain; if (!M || VAN) return;
     if (!bgA.isConnected && document.body) { document.body.prepend(bgA, bgB); }
     doc.classList.add("izu-pt");
     const h = Math.round(M.h), s = Math.round(10 + 52 * M.amt);
@@ -88,7 +92,7 @@
   const clear = (el) => { el.style.setProperty("background-color", "transparent", "important"); el.style.setProperty("background-image", "none", "important"); };
   let swT = 0;
   function sweep() {
-    swT = 0;
+    swT = 0; if (VAN) return;
     const root = document.querySelector("ytmusic-app") || document.body; if (!root) return;
     for (const v of document.querySelectorAll("video")) {                               // the video and everything around it: no grey bars
       v.style.setProperty("background", "transparent", "important");
@@ -175,7 +179,7 @@
       requestAnimationFrame(frame);
       if (document.hidden) { last = t; return; }
       const dt = Math.min(.05, (t - last) / 1000); last = t;
-      if (!fxOn("particles")) { cv.style.display = "none"; return; } cv.style.display = "";
+      if (VAN || !fxOn("particles")) { cv.style.display = "none"; return; } cv.style.display = "";
       if (!cv.isConnected && document.body) document.body.prepend(cv);
       const M = window.__izuMain || { h: 250, amt: .4 }, sat = Math.round(30 + 60 * M.amt);
       g.clearRect(0, 0, W, H);

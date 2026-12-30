@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.39
+// @version      4.40
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -1704,6 +1704,8 @@
     ["Colour", [["adapt", "Song colours", "The whole theme follows each cover (off = a calm fixed violet)"]]],
   ];
   const fxGet = () => { try { return JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; } catch (e) { return {}; } };
+  const FX_KEYS = FX_GROUPS.reduce((a, g) => a.concat(g[1].map((r) => r[0])), []);
+  const fxSetAll = (on) => { const o = {}; for (const k of FX_KEYS) o[k] = !!on; try { localStorage.setItem("izuFx", JSON.stringify(o)); } catch (e) {} };
   const fxSet = (k, on) => { const o = fxGet(); o[k] = !!on; try { localStorage.setItem("izuFx", JSON.stringify(o)); } catch (e) {} };
   let panelTab = "score", panelTech = false;
   function renderPanel() {
@@ -1818,6 +1820,14 @@
       };
       const secS = (t) => { const e = sec(t); e.style.margin = "16px 0 2px"; return e; };
       const fx = fxGet();
+      {   // presets: one tap for "YouTube Music as it was, plus the score diamond", one tap for everything
+        const cur = fxGet(), allOff = FX_KEYS.every((k) => cur[k] === false), allOn = FX_KEYS.every((k) => cur[k] !== false);
+        const pre = mk("div", "display:flex;gap:8px;margin:14px 0 2px;");
+        const chip = (label, active, fn) => { const b = mk("div", "flex:1;text-align:center;padding:10px 6px;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.3px;user-select:none;-webkit-user-select:none;transition:background .25s ease;background:" + HS(55, active ? 40 : 24, active ? .7 : .35) + ";box-shadow:inset 0 0 0 1px " + HS(65, 78, active ? .5 : .22) + ";", label); b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); renderPanel(); }); pre.appendChild(b); };
+        chip("Original look", allOff, () => fxSetAll(false)); chip("Full IZU look", allOn, () => fxSetAll(true));
+        setPg.appendChild(pre);
+        setPg.appendChild(mk("div", "opacity:.55;font-size:11.5px;line-height:1.45;margin-top:6px;", "Original look: YouTube Music as YouTube made it, plus the score diamond. Going into it, or back out, reloads the page once."));
+      }
       for (const [gname, items] of FX_GROUPS) {
         setPg.appendChild(secS(gname));
         items.forEach(([key, title, sub], i) => setPg.appendChild(row(title, sub, fx[key] !== false, (on) => fxSet(key, on), null, i === items.length - 1)));
@@ -2176,7 +2186,8 @@
   function closeStrip(b) { const st = b._strip; if (!st) return; b._strip = null; if (b._stripOff) b._stripOff(); try { const an = st.animate([{ opacity: 1, transform: "scaleX(1)" }, { opacity: 0, transform: "scaleX(.1)" }], { duration: 260, easing: APPLE, fill: "forwards" }); an.onfinish = () => st.remove(); } catch (e) { st.remove(); } }
   function updateBadge() {
     const np = document.getElementById("ytm-np");
-    const row = np && np.children[1];
+    // with the all-in-one / phone script the diamond sits in their song block; without them (the "Original look") it sits in YouTube Music's own player bar, after the artist line
+    const row = np ? np.children[1] : (document.querySelector("ytmusic-player-bar .byline-wrapper") || document.querySelector("ytmusic-player-bar .content-info-wrapper"));
     const n = nowKey();
     if (!row || !n) return;
     if (!badge || !badge.isConnected) {
@@ -2202,6 +2213,8 @@
       badge.addEventListener("contextmenu", (ev) => { if (ev.target && ev.target.closest && ev.target.closest(".izu-teal")) { ev.preventDefault(); toggleStrip(badge); } }, true);   // right-click on the gear: auto-skip strip (AUTO, limit, Details)
       row.appendChild(badge);
     }
+    if (badge.parentNode !== row) row.appendChild(badge);
+    badge.style.zoom = np ? "" : ".58"; badge.style.margin = np ? "0 8px" : "-14px 10px";
     document.documentElement.setAttribute("data-izu-gem", "1");                 // the indicator is here: the other script hides its little "AI" pill
     const j = judge(n);
     lastJudge = j;
