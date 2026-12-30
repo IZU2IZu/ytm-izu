@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - phone host + theme (use with the helper; no all-in-one needed)
-// @version      1.7
+// @version      1.9
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @match        https://music.youtube.com/*
@@ -16,7 +16,14 @@
   // "Original look": every switch in the Settings page is off, so the page is left as YouTube made it (only the score pill stays)
   const fxAllOff = () => { try { const o = JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; return ["square", "bars", "bar", "particles", "shapes", "tracks", "stars", "adapt"].every((k) => o[k] === false); } catch (e) { return false; } };
   const VAN = fxAllOff();
-  setInterval(() => { if (fxAllOff() !== VAN) location.reload(); }, 800);
+  function izuReload() {   // reload without YouTube's "Leave site?" question: our listener runs first and stops the others
+    const stop = (e) => { try { e.stopImmediatePropagation(); } catch (x) {} };
+    try { document.documentElement.setAttribute("data-izu-reload", "1"); window.addEventListener("beforeunload", stop, true); window.onbeforeunload = null; } catch (e) {}
+    try { const v = document.querySelector("video"); if (v && !v.paused) v.pause(); } catch (e) {}
+    setTimeout(() => location.reload(), 150);
+  }
+
+  setInterval(() => { if (fxAllOff() !== VAN) izuReload(); }, 800);
   const cleanA = (a) => String(a || "").replace(/\s*[\u00b7\u2022]\s*IZU:OAS.*$/, "");
   const st = document.createElement("style");
   st.textContent =

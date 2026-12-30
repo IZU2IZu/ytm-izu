@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - all in one (grid, HD covers, particles, galaxy glass, theme colour, galaxy bars)
-// @version      5.8
+// @version      5.10
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @match        https://music.youtube.com/*
@@ -23,8 +23,14 @@ function fxLoad() {
 fxLoad(); setInterval(fxLoad, 600); window.addEventListener("storage", fxLoad);
 // "Original look": with every switch off this script does nothing visual at all (YouTube Music stays as YouTube made it; the helper still shows the score).
 // Crossing that line in either direction reloads the page once, because the layout work cannot be taken back cleanly while the page is running.
+function izuReload() {   // reload without YouTube's "Leave site?" question: our listener runs first and stops the others
+  const stop = (e) => { try { e.stopImmediatePropagation(); } catch (x) {} };
+  try { document.documentElement.setAttribute("data-izu-reload", "1"); window.addEventListener("beforeunload", stop, true); window.onbeforeunload = null; } catch (e) {}
+  try { const v = document.querySelector("video"); if (v && !v.paused) v.pause(); } catch (e) {}
+  setTimeout(() => location.reload(), 150);
+}
 const VANILLA = !Object.keys(FX).some((k) => FX[k]);
-window.addEventListener("izu-fx", () => { if (!Object.keys(FX).some((k) => FX[k]) !== VANILLA) setTimeout(() => location.reload(), 500); });
+window.addEventListener("izu-fx", () => { if (!Object.keys(FX).some((k) => FX[k]) !== VANILLA) setTimeout(izuReload, 400); });
 (function () {
   try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.all = (() => { try { return GM_info.script.version; } catch (e) { return "5.7"; } })(); d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   if (VANILLA) return;

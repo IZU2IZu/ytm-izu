@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.41
+// @version      4.43
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
 // @match        https://music.youtube.com/*
-// @run-at       document-idle
+// @run-at       document-start
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -104,7 +104,10 @@
 // @connect      apis.naver.com
 // ==/UserScript==
 
-(function () {
+// Registered first (this script starts before the page does), so that when one of our scripts reloads the page on purpose
+// (switching to or from the "Original look") YouTube's own "Leave site?" question can be stopped.
+try { window.addEventListener("beforeunload", (e) => { if (document.documentElement.hasAttribute("data-izu-reload")) { try { e.stopImmediatePropagation(); } catch (x) {} } }, true); } catch (e) {}
+const __izuStart = function () {
   "use strict";
 
   const ATTR = "data-izu-year";
@@ -2189,9 +2192,10 @@
   function closeStrip(b) { const st = b._strip; if (!st) return; b._strip = null; if (b._stripOff) b._stripOff(); try { const an = st.animate([{ opacity: 1, transform: "scaleX(1)" }, { opacity: 0, transform: "scaleX(.1)" }], { duration: 260, easing: APPLE, fill: "forwards" }); an.onfinish = () => st.remove(); } catch (e) { st.remove(); } }
   // Without the all-in-one / phone script ("Original look") the diamond floats next to the song name in YouTube Music's own player bar.
   function stockHost() {
-    const bar = document.querySelector("ytmusic-player-bar"); if (!bar || !document.body) return null;
+    const bar = document.querySelector("ytmusic-player-bar"); if (!document.body) return null;
     let h = document.getElementById("izu-stock-host");
     if (!h) { h = document.createElement("div"); h.id = "izu-stock-host"; h.style.cssText = "position:fixed;z-index:2147483000;display:flex;align-items:center;pointer-events:none;"; document.body.appendChild(h); }
+    if (!bar) { h.style.left = "12px"; h.style.top = (innerHeight - 150) + "px"; h.style.height = "60px"; return h; }   // no player bar found: float bottom left
     const br = bar.getBoundingClientRect();
     let right = 0; const info = bar.querySelector(".content-info-wrapper") || bar.querySelector(".middle-controls");
     for (const el of bar.querySelectorAll(".content-info-wrapper .title, .content-info-wrapper .byline, .content-info-wrapper yt-formatted-string")) {
@@ -2364,4 +2368,5 @@
   setInterval(() => { if (Date.now() - upd.at > 6 * 3600 * 1000) checkUpdates(false); }, 10 * 60 * 1000);
 
   setInterval(() => { try { updateBadge(); } catch (e) {} }, 700);
-})();
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", __izuStart); else __izuStart();
