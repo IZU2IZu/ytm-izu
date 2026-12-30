@@ -7,7 +7,7 @@ The scripts read `lists/community.json`. Entries there raise or lower the score 
 - a **human** entry gives it 8.
 
 How to add one:
-1. In the Details panel of the script, click **Report this channel / artist to the community list**. A prefilled GitHub issue opens. (Or use *Issues → New issue → Report a channel or artist*.)
+1. In the Details panel of the script, tap **Report**, then **AI** or **Human**. That is all: no account needed, the script adds the details. (For a report with written evidence you can still use *Issues → New issue → Report a channel or artist*.)
 2. Fill in **evidence**. No evidence, no entry.
 3. A maintainer accepts it when there is clear evidence, or when two independent reports agree, and adds it to `lists/community.json`:
 

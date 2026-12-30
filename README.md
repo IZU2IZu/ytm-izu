@@ -42,7 +42,7 @@ Do not install the all-in-one and the phone script on the same device.
 
 ## Community list
 
-People can report channels and artists as AI or human, **with evidence**, through an issue form (there is a *Report* link inside the Details panel). Accepted entries live in [`lists/community.json`](lists/community.json) and every device picks them up. See [CONTRIBUTING.md](CONTRIBUTING.md).
+People can report a channel or artist with one tap (*Report*, then *AI* or *Human*, in the Details panel). The script adds the details itself, and a report only goes live after several listeners agree or it has been checked. A GitHub issue form is still there for reports with written evidence. The accepted list is public at https://izu-community.izu-community.workers.dev/ . Accepted entries live in [`lists/community.json`](lists/community.json) and every device picks them up. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Automatic sharing (optional, off by default)
 
