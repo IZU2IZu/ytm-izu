@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - all in one (grid, HD covers, particles, galaxy glass, theme colour, galaxy bars)
-// @version      5.5
+// @version      5.6
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @match        https://music.youtube.com/*
@@ -11,6 +11,16 @@
 /* ==================================================================
    PART 1: grid, covers, particles, chips, IZU, galaxy glass, floating crystals
    ================================================================== */
+// ---- on/off switches (set in the Details panel of the lookup helper, Settings page; shared through localStorage "izuFx") ----
+const FX = { bar: true, particles: true, shapes: true, tracks: true, stars: true, adapt: true };
+function fxLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; let ch = false;
+    for (const k in FX) { const v = o[k] !== false; if (FX[k] !== v) { FX[k] = v; ch = true; } }
+    if (ch) window.dispatchEvent(new Event("izu-fx"));
+  } catch (e) {}
+}
+fxLoad(); setInterval(fxLoad, 600); window.addEventListener("storage", fxLoad);
 (function () {
   try { const d = document.documentElement; let o = {}; try { o = JSON.parse(d.getAttribute("data-izu-ver") || "{}"); } catch (e) {} o.all = "5.5"; d.setAttribute("data-izu-ver", JSON.stringify(o)); } catch (e) {}   // read by the update checker in the helper
   /* ================= SETTINGS ================= */
@@ -1278,7 +1288,7 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
       targetHue = h;
       targetSat = Math.min(1, s / COLOR_FULL) * (1 - blackTarget);
     }
-    showTarget = mode !== "off" && pageAllowed() && (playing || IDLE_PARTICLES) ? 1 : 0;
+    showTarget = FX.particles && mode !== "off" && pageAllowed() && (playing || IDLE_PARTICLES) ? 1 : 0;
   }, 300);
 
   /* ================= ALIGN TITLES + CHIPS TO THE GRID ================= */
@@ -1740,7 +1750,7 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
       }
       if (best && bd < Math.max(16, best.ext * 1.15)) return { kind: "facet", obj: best, reg, dx: bw[0] - x, dy: bw[1] - y };
     }
-    if (styleA.float > 0.3 && space.shards) {
+    if (styleA.float > 0.3 && space.shards && FX.shapes) {
       let best = null, bd = 0;
       for (const s of space.shards) {
         if (s.hidden || s.life < 0.4) continue;
@@ -2426,7 +2436,7 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
     });
     const reg = regions.glass;
     const reveal = document.body.classList.contains("ytm-reveal");
-    reg.on = GLASS && pieces.length > 0 && !(!open && reveal);
+    reg.on = GLASS && FX.bar && pieces.length > 0 && !(!open && reveal);
     if (!reg.on) return;
     const same = (A, B, tol) => A.length === B.length && A.every((p, k) =>
       !!p.bleed === !!B[k].bleed &&
@@ -2758,7 +2768,7 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
     // (no tinted clouds: they lightened the whole page except the cut-out Up Next panel and made the panel look darker)
     const speed = 0.05 * (1 + (mode === "sync" ? bass * energy * 3 : 0));
     g.lineCap = "round";
-    for (let i = 0; i < space.stars.length; i++) {
+    for (let i = 0; FX.tracks && i < space.stars.length; i++) {
       const s = space.stars[i];
       s.z -= speed * dt;
       const ca = Math.cos(s.a), sa = Math.sin(s.a);
@@ -2778,9 +2788,9 @@ html:not([data-izu-ctl]) body.ytm-player-open #ytm-ptl-ui { opacity: 0 !importan
       g.stroke();
     }
     // random stars that blend in and out, and the rare constellation
-    drawTwinkles(g, dt, t, a);
+    if (FX.stars) drawTwinkles(g, dt, t, a);
     // free-floating crystals: drag one to carry it, let go while moving to throw it, click it to shatter it
-    for (const s of space.shards) {
+    for (const s of (FX.shapes ? space.shards : [])) {
       if (s.hidden) {
         s.respawn -= dt;
         if (s.respawn <= 0) { s.hidden = false; s.px = Math.random() * W; s.py = H + 140; s.life = 0; s.fx = s.fy = 0; }
@@ -3993,10 +4003,14 @@ html.izu-theme.izu-player ytmusic-app-layout #player-bar-background {
   }
 
   // the colours come from the picture applied here: the cover, or (better) the frame that is really playing
+  let lastPx = null;
+  const FIXED_MI = { h: 262, amt: 0.6, pal: [{ h: 262, s: 58, l: 64, w: 0.55 }, { h: 215, s: 52, l: 62, w: 0.28 }, { h: 300, s: 46, l: 64, w: 0.17 }] };   // calm violet-blue for "Song colours: off"
+  window.addEventListener("izu-fx", () => { if (lastPx) applyPx(lastPx); });
   function applyPx(px) {
+    lastPx = px;
     {
       try {
-        const mi = extractPalette(px, 48);
+        const mi = FX.adapt ? extractPalette(px, 48) : FIXED_MI;
         const keepH = window.__izuMain ? window.__izuMain.h : 250;
         window.__izuMain = { h: mi.h == null ? keepH : mi.h, amt: mi.amt, pal: mi.pal };
         try { localStorage.setItem("izuMain2", JSON.stringify(window.__izuMain)); } catch (e) {}

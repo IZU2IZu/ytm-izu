@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.37
+// @version      4.38
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -1698,6 +1698,10 @@
 
   let badge = null, lastJudge = null, curDetail = "", panel = null;
   // The panel is laid out to fit without scrolling: a scale bar, a short summary, then the sources as small chips.
+  const FX_ROWS = [["bar", "Galaxy bar", "The glass bar beside the cover"], ["particles", "Particles", "Lights drifting over the page"], ["shapes", "Floating shapes", "Crystals you can drag and break"], ["tracks", "Light tracks", "Streaks flying out from behind the cover"], ["stars", "Twinkling stars", "Stars and the occasional constellation"], ["adapt", "Song colours", "The whole theme follows each cover (off = a calm fixed violet)"]];
+  const fxGet = () => { try { return JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; } catch (e) { return {}; } };
+  const fxSet = (k, on) => { const o = fxGet(); o[k] = !!on; try { localStorage.setItem("izuFx", JSON.stringify(o)); } catch (e) {} };
+  let panelTab = "score", panelTech = false;
   function renderPanel() {
     const v = lastJudge && lastJudge.oas, n = nowKey();
     const S = n && aiState && aiState.key === n.key && aiState.status === "done" ? aiState : null;
@@ -1713,9 +1717,25 @@
     panel.style.backgroundImage = "repeating-linear-gradient(60deg,rgba(255,255,255,.022) 0 1px,transparent 1px 30px),repeating-linear-gradient(120deg,rgba(255,255,255,.02) 0 1px,transparent 1px 30px),linear-gradient(160deg," + HS(40, 16, .88) + "," + HS(36, 8, .94) + ")";
     panel.style.backgroundColor = "transparent";
     panel.style.border = "1px solid " + HS(50, 80, .2);
-    { const bx = mk("div", "position:sticky;top:0;height:0;z-index:3;text-align:right;overflow:visible;");   // a close button that stays in view (phones have no Esc key)
-      const xb = mk("div", "display:inline-block;width:34px;height:34px;line-height:34px;margin:-17px -19px 0 0;border-radius:50%;text-align:center;font-size:18px;cursor:pointer;user-select:none;-webkit-user-select:none;background:" + HS(50, 22, .75) + ";box-shadow:inset 0 0 0 1px " + HS(60, 80, .3) + ";", "\u2715", "Close");
-      xb.addEventListener("click", (ev) => { ev.stopPropagation(); hidePanel(); }); bx.appendChild(xb); panel.appendChild(bx); }
+    // top bar: the two pages (Score, Settings) and the close button. It stays in view while the page scrolls.
+    let techBox = null, techTt = null;
+    const setPg = mk("div", "display:none;");
+    const hdr = mk("div", "position:sticky;top:-20px;z-index:3;display:flex;align-items:center;gap:8px;margin:-20px -24px 12px;padding:12px 14px 10px 24px;border-radius:14px 14px 0 0;background:" + HS(40, 14, .96) + ";backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.06);");
+    const seg = mk("div", "display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);");
+    const tabEls = {};
+    for (const [k, label] of [["score", "Score"], ["set", "Settings"]]) {
+      const t = mk("div", "padding:5px 15px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.7px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .25s ease,color .25s ease;", label);
+      t.addEventListener("click", (ev) => { ev.stopPropagation(); panelTab = k; paintTabs(); reposition(); });
+      tabEls[k] = t; seg.appendChild(t);
+    }
+    const paintTabs = () => {
+      for (const k in tabEls) { const on = panelTab === k; tabEls[k].style.background = on ? HS(55, 42, .85) : "transparent"; tabEls[k].style.color = on ? "#fff" : "rgba(255,255,255,.62)"; tabEls[k].style.boxShadow = on ? "inset 0 0 0 1px " + HS(70, 78, .35) : "none"; }
+      if (panel.__scorePg) { panel.__scorePg.style.display = panelTab === "score" ? "" : "none"; setPg.style.display = panelTab === "set" ? "" : "none"; }
+    };
+    hdr.appendChild(seg);
+    const xb = mk("div", "margin-left:auto;flex:none;width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);", "\u2715", "Close");
+    xb.addEventListener("click", (ev) => { ev.stopPropagation(); hidePanel(); });
+    hdr.appendChild(xb); panel.appendChild(hdr);
     panel.style.borderRadius = "14px";
     panel.style.backdropFilter = panel.style.webkitBackdropFilter = "blur(20px) saturate(1.3)";
     panel.style.boxShadow = "0 16px 46px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35), 0 0 34px " + HS(65, 55, .18) + ", inset 0 1px 0 rgba(255,255,255,.1)";
@@ -1776,37 +1796,41 @@
         panel.appendChild(c);
       }
     }
-    {   // auto-skip setting
-      panel.appendChild(sec("Auto-skip"));
-      const box = mk("div", "display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;");
-      box.appendChild(mk("span", "opacity:.92;", "Skip songs scoring at or above"));
-      const inp = document.createElement("input");
-      inp.type = "number"; inp.min = "1"; inp.max = "100"; inp.value = skipAt || 70;
-      inp.style.cssText = "width:46px;padding:1px 2px;border:0;border-bottom:1px solid " + HS(60, 78, .6) + ";border-radius:0;background:transparent;color:#fff;font:700 14px 'YouTube Sans',Roboto,sans-serif;text-align:center;outline:none;-moz-appearance:textfield;";
-      for (const ev of ["keydown", "keyup", "keypress"]) inp.addEventListener(ev, (e) => e.stopPropagation());
-      const tg = mk("span", "cursor:pointer;user-select:none;font-weight:700;letter-spacing:1.2px;font-size:12.5px;text-transform:uppercase;", "");
-      const paint = () => { tg.textContent = skipAt ? "◆ on" : "◇ off"; tg.style.color = skipAt ? "hsl(150,65%,68%)" : "rgba(255,255,255,.55)"; };
-      paint();
-      const apply = () => { const x = Math.max(1, Math.min(100, Math.round(+inp.value) || 70)); inp.value = x; if (skipAt) setSkipAt(x); };
-      inp.addEventListener("change", apply);
-      tg.addEventListener("click", (ev) => { ev.stopPropagation(); if (skipAt) setSkipAt(0); else { apply(); setSkipAt(inp.value); } paint(); });
-      box.appendChild(inp); box.appendChild(tg);
-      panel.appendChild(box);
-      panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;margin-top:5px;line-height:1.45;", "Only when the check is complete and trustworthy, never because sources failed to answer."));
-    }
-    {
-      panel.appendChild(sec("Share to the community"));
-      if (!INBOX_URL) panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;line-height:1.45;", "Not set up yet."));
+    {   // ---- the Settings page: look and features, skipping, community ----
+      const inpCss = "width:44px;padding:1px 2px;border:0;border-bottom:1px solid " + HS(60, 78, .6) + ";border-radius:0;background:transparent;color:#fff;font:700 14px 'YouTube Sans',Roboto,sans-serif;text-align:center;outline:none;-moz-appearance:textfield;";
+      const num = (val, lo, hi, onch) => { const i = document.createElement("input"); i.type = "number"; i.min = String(lo); i.max = String(hi); i.value = val; i.style.cssText = inpCss; for (const ev of ["keydown", "keyup", "keypress"]) i.addEventListener(ev, (e) => e.stopPropagation()); i.addEventListener("change", () => { const x = Math.max(lo, Math.min(hi, Math.round(+i.value) || lo)); i.value = x; onch(x); }); return i; };
+      const sw = (on, fn) => {
+        const t = mk("div", "flex:none;position:relative;width:42px;height:25px;border-radius:13px;cursor:pointer;transition:background .25s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent;");
+        const k = mk("div", "position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.4,0,.2,1);");
+        t.appendChild(k); let st = !!on;
+        const paint = () => { t.style.background = st ? HS(60, 50, .95) : "rgba(255,255,255,.16)"; t.style.boxShadow = "inset 0 0 0 1px " + (st ? HS(70, 76, .5) : "rgba(255,255,255,.14)"); k.style.transform = st ? "translateX(17px)" : "none"; };
+        paint(); t.addEventListener("click", (ev) => { ev.stopPropagation(); st = !st; paint(); fn(st); }); return t;
+      };
+      const row = (title, sub, on, fn, extra, last) => {
+        const r = mk("div", "display:flex;align-items:center;gap:12px;padding:11px 2px;" + (last ? "" : "border-bottom:1px solid rgba(255,255,255,.07);"));
+        const tx = mk("div", "flex:1;min-width:0;"); tx.appendChild(mk("div", "font-size:13.5px;font-weight:500;", title));
+        if (sub) tx.appendChild(mk("div", "font-size:11.5px;opacity:.6;line-height:1.4;margin-top:1px;", sub));
+        r.appendChild(tx); if (extra) r.appendChild(extra); r.appendChild(sw(on, fn)); return r;
+      };
+      const secS = (t) => { const e = sec(t); e.style.margin = "16px 0 2px"; return e; };
+      const fx = fxGet();
+      setPg.appendChild(secS("Look"));
+      FX_ROWS.forEach(([key, title, sub], i) => setPg.appendChild(row(title, sub, fx[key] !== false, (on) => fxSet(key, on), null, i === FX_ROWS.length - 1)));
+      try { const vs = JSON.parse(document.documentElement.getAttribute("data-izu-ver") || "{}"); if (!vs.all && !vs.phone) setPg.appendChild(mk("div", "opacity:.55;font-size:11.5px;line-height:1.45;margin-top:6px;", "These switches control the all-in-one (computer) or phone script. Neither seems to be installed here.")); } catch (e) {}
+      setPg.appendChild(secS("Skipping"));
+      const aInp = num(skipAt || 70, 1, 100, (x) => { if (skipAt) setSkipAt(x); });
+      const aEx = mk("span", "display:inline-flex;align-items:baseline;gap:3px;opacity:.95;"); aEx.appendChild(mk("span", "opacity:.6;font-size:12px;", "from")); aEx.appendChild(aInp);
+      setPg.appendChild(row("Auto-skip likely-AI songs", "Skips songs scoring at or above this number. Only when the check is complete and trustworthy, never because sources failed.", !!skipAt, (on) => { if (on) { const x = Math.max(1, Math.min(100, Math.round(+aInp.value) || 70)); aInp.value = x; setSkipAt(x); } else setSkipAt(0); }, aEx, true));
+      setPg.appendChild(secS("Community"));
+      if (!INBOX_URL) setPg.appendChild(mk("div", "opacity:.62;font-size:11.5px;line-height:1.45;margin-top:6px;", "Not set up yet."));
       else {
-        const c = shareCfg(), box = mk("div", "display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;");
-        const num = (val, lo, hi, onch) => { const i = document.createElement("input"); i.type = "number"; i.min = String(lo); i.max = String(hi); i.value = val; i.style.cssText = "width:46px;padding:1px 2px;border:0;border-bottom:1px solid " + HS(60, 78, .6) + ";border-radius:0;background:transparent;color:#fff;font:700 14px 'YouTube Sans',Roboto,sans-serif;text-align:center;outline:none;-moz-appearance:textfield;"; for (const ev of ["keydown", "keyup", "keypress"]) i.addEventListener(ev, (e) => e.stopPropagation()); i.addEventListener("change", () => { const x = Math.max(lo, Math.min(hi, Math.round(+i.value) || val)); i.value = x; onch(x); }); return i; };
-        const tg = mk("span", "cursor:pointer;user-select:none;font-weight:700;letter-spacing:1.2px;font-size:12.5px;text-transform:uppercase;", "");
-        const paint = () => { const k = shareCfg(); tg.textContent = k.on ? "◆ on" : "◇ off"; tg.style.color = k.on ? "hsl(150,65%,68%)" : "rgba(255,255,255,.55)"; };
-        tg.addEventListener("click", (ev) => { ev.stopPropagation(); const k = shareCfg(); k.on = !k.on; shareSave(k); paint(); }); paint();
-        box.appendChild(mk("span", "opacity:.92;", "Send human at or below")); box.appendChild(num(Math.min(60, c.h), 0, 60, (x) => { const k = shareCfg(); k.h = x; shareSave(k); }));
-        box.appendChild(mk("span", "opacity:.92;", "and AI at or above")); box.appendChild(num(Math.max(70, c.a), 70, 100, (x) => { const k = shareCfg(); k.a = x; shareSave(k); })); box.appendChild(tg);
-        panel.appendChild(box);
-        panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;line-height:1.45;margin-top:5px;", "Off by default. Only finished, trustworthy checks of the real channel (never re-uploads or songs you marked yourself) are sent, with the evidence and a random device code. Human at most 60, AI at least 70."));
+        const c = shareCfg();
+        setPg.appendChild(row("Share strong results", "Sends finished, trustworthy checks of the real channel to the public community list, with the evidence and a random device code. Never re-uploads or songs you marked yourself.", !!c.on, (on) => { const k = shareCfg(); k.on = on; shareSave(k); }, null, false));
+        const lim = mk("div", "display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 2px 2px;font-size:13px;");
+        lim.appendChild(mk("span", "opacity:.85;", "Human at or below")); lim.appendChild(num(Math.min(60, c.h), 0, 60, (x) => { const k = shareCfg(); k.h = x; shareSave(k); }));
+        lim.appendChild(mk("span", "opacity:.85;", "AI at or above")); lim.appendChild(num(Math.max(70, c.a), 70, 100, (x) => { const k = shareCfg(); k.a = x; shareSave(k); }));
+        setPg.appendChild(lim);
+        setPg.appendChild(mk("div", "opacity:.55;font-size:11.5px;line-height:1.45;margin-top:4px;", "Human at most 60, AI at least 70. The Report button on the Score page works without this."));
       }
     }
     if (S && Array.isArray(S.report) && S.report.length && typeof S.report[0] === "object") {
@@ -1830,8 +1854,8 @@
       const tgl = mk("span", "margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.4px;border-bottom:1px dotted " + HS(60, 78, .7) + ";color:" + HS(80, 84) + ";user-select:none;", panelMore ? "read less ▴" : "read more ▾");
       tgl.addEventListener("click", (ev) => { ev.stopPropagation(); panelMore = !panelMore; more.style.display = panelMore ? "block" : "none"; tgl.textContent = panelMore ? "read less ▴" : "read more ▾"; reposition(); });
       sumRow.appendChild(tgl);
-      panel.appendChild(sumRow);
-      panel.appendChild(more);
+      (techBox || panel).appendChild(sumRow);
+      (techBox || panel).appendChild(more);
       row("Found", found, "found");
       if (S.pages && S.pages.length) row("Pages found online", S.pages.map((h) => ({ text: h.host.replace(/^www\./, ""), title: h.title })), "found");
       row("Looked, nothing", S.report.filter((r) => r.st === "none").map((r) => ({ text: r.label, title: r.note || "" })), "none");
@@ -1872,10 +1896,10 @@
       const wrap = mk("div", "margin:4px 0 6px;"); wrap.appendChild(bar); wrap.appendChild(note);
       panel.insertBefore(wrap, anchor ? anchor.nextSibling : null);
       // ---- technical details, folded away ----
-      const tech = mk("div", "display:none;margin-top:6px;"); tech.appendChild(info); tech.appendChild(mk("div", "margin-top:6px;font-size:11.5px;line-height:1.5;opacity:.75;", updText()));
-      const tt = mk("div", "margin-top:16px;font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;opacity:.7;", "Technical details \u25b8");
-      tt.addEventListener("click", (ev) => { ev.stopPropagation(); const open = tech.style.display === "none"; tech.style.display = open ? "block" : "none"; tt.textContent = "Technical details " + (open ? "\u25be" : "\u25b8"); });
-      panel.appendChild(tt); panel.appendChild(tech); }
+      const tech = mk("div", "display:" + (panelTech ? "block" : "none") + ";margin-top:6px;"); tech.appendChild(info); tech.appendChild(mk("div", "margin-top:6px;font-size:11.5px;line-height:1.5;opacity:.75;", updText()));
+      const tt = mk("div", "margin-top:16px;font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;opacity:.7;", "Technical details " + (panelTech ? "\u25be" : "\u25b8"));
+      tt.addEventListener("click", (ev) => { ev.stopPropagation(); const open = tech.style.display === "none"; panelTech = open; tech.style.display = open ? "block" : "none"; tt.textContent = "Technical details " + (open ? "\u25be" : "\u25b8"); reposition(); });
+      techBox = tech; techTt = tt; }
     { const fl = flagOf(nowKey()); if (fl) panel.appendChild(mk("div", "margin-top:10px;font-size:12px;line-height:1.45;", "⚑ " + fl.t)); }
     { const sx = sheetOf(nowKey());
       if (sx && typeof v === "number") {
@@ -1883,6 +1907,10 @@
         panel.appendChild(mk("div", "margin-top:10px;font-size:12px;line-height:1.45;", (ok ? "✓ " : "⚠ ") + "Shared sheet: average " + Math.round(sx.v) + " from " + sx.n + " earlier check" + (sx.n === 1 ? "" : "s") + (ok ? ", it agrees with this score" : ", it differs by " + Math.abs(d) + (d > 0 ? " (the sheet says more AI)" : " (the sheet says more human)")) + (ok && sx.n >= 2 && lastJudge && !lastJudge.manual && lastJudge.oasFixed === undefined && isThin(aiState) ? ". That settles an incomplete check." : "")));
       } }
     panel.appendChild(mk("div", "margin-top:6px;opacity:.55;font-size:11.5px;", ((t) => matchMedia("(pointer:coarse)").matches ? t.replace("Shift+click", "Double-tap") : t)(curRelay && curRelay.on && curRelay.who ? "Shift+click the badge: mark the singer (" + curRelay.who + ") human > AI > automatic." : "Shift+click the badge to mark it yourself (SS): human > AI > automatic.")));
+    if (techTt) { panel.appendChild(techTt); panel.appendChild(techBox); }
+    // everything except the top bar and the Settings page forms the Score page; the tabs show one of the two
+    const scorePg = mk("div", ""); for (const ch of [...panel.childNodes]) if (ch !== hdr && ch !== setPg) scorePg.appendChild(ch);
+    panel.appendChild(scorePg); panel.appendChild(setPg); panel.__scorePg = scorePg; paintTabs();
   }
   function reposition() {
     if (!panel) return;

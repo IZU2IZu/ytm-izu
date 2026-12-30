@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - phone host + theme (use with the helper; no all-in-one needed)
-// @version      1.5
+// @version      1.6
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js
 // @match        https://music.youtube.com/*
@@ -131,17 +131,26 @@
     const frac = chrom / Math.max(1, nonBlack), share = chrom / Math.max(1, total);
     return { h: pal[0].h, amt: Math.max(0, Math.min(1, (frac - 0.08) / 0.22)) * Math.max(0, Math.min(1, share / 0.03)), pal };
   }
+  // on/off switches from the Settings page of the lookup helper (localStorage "izuFx"): this script uses "particles" and "adapt"
+  let fxC = {}, fxT = 0;
+  const fxOn = (k) => { const n = Date.now(); if (n - fxT > 500) { fxT = n; try { fxC = JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; } catch (e) { fxC = {}; } } return fxC[k] !== false; };
+  const FIXED_MI = { h: 262, amt: 0.6, pal: [{ h: 262, s: 58, l: 64, w: 0.55 }, { h: 215, s: 52, l: 62, w: 0.28 }, { h: 300, s: 46, l: 64, w: 0.17 }] };
+  let lastCoverPx = null;
+  function applyMi(mi0) {
+    const mi = fxOn("adapt") ? mi0 : FIXED_MI, keep = window.__izuMain ? window.__izuMain.h : 250;
+    window.__izuMain = { h: mi.h == null ? keep : mi.h, amt: mi.amt, pal: mi.pal };
+    const H = window.__izuMain.h, S = Math.round(70 * mi.amt);
+    doc.style.setProperty("--izu-h", String(H));
+    paintTheme(); np.style.boxShadow = "inset 0 0 0 1px hsla(" + H + "," + S + "%,75%,.45),0 6px 20px rgba(0,0,0,.45)";
+  }
+  let fxAdaptSeen = fxOn("adapt"); setInterval(() => { const a = fxOn("adapt"); if (a !== fxAdaptSeen) { fxAdaptSeen = a; if (lastCoverPx) applyMi(lastCoverPx); } }, 700);
   function readCover(url) {
     const img = new Image(); img.crossOrigin = "anonymous";
     img.onload = () => {
       try {
         const c = document.createElement("canvas"); c.width = c.height = 48;
         const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, 48, 48);
-        const mi = palette(g.getImageData(0, 0, 48, 48).data), keep = window.__izuMain ? window.__izuMain.h : 250;
-        window.__izuMain = { h: mi.h == null ? keep : mi.h, amt: mi.amt, pal: mi.pal };
-        const H = window.__izuMain.h, S = Math.round(70 * mi.amt);
-        doc.style.setProperty("--izu-h", String(H));
-        paintTheme(); np.style.boxShadow = "inset 0 0 0 1px hsla(" + H + "," + S + "%,75%,.45),0 6px 20px rgba(0,0,0,.45)";
+        lastCoverPx = palette(g.getImageData(0, 0, 48, 48).data); applyMi(lastCoverPx);
       } catch (e) {}
     };
     img.src = url;
@@ -166,6 +175,7 @@
       requestAnimationFrame(frame);
       if (document.hidden) { last = t; return; }
       const dt = Math.min(.05, (t - last) / 1000); last = t;
+      if (!fxOn("particles")) { cv.style.display = "none"; return; } cv.style.display = "";
       if (!cv.isConnected && document.body) document.body.prepend(cv);
       const M = window.__izuMain || { h: 250, amt: .4 }, sat = Math.round(30 + 60 * M.amt);
       g.clearRect(0, 0, W, H);
