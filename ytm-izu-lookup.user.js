@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.34
+// @version      4.35
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -87,6 +87,8 @@
 // @connect      www.youtube.com
 // @connect      youtube.com
 // @connect      raw.githubusercontent.com
+// @connect      script.google.com
+// @connect      script.googleusercontent.com
 // @connect      www.wikidata.org
 // @connect      query.wikidata.org
 // @connect      api.deezer.com
@@ -301,6 +303,37 @@
   }
   setInterval(artPaint, 500);
 
+
+  // ---------- auto-share to the community inbox (opt-in): strong AI / strong human results go to a public inbox with their evidence ----------
+  // The inbox checks every report by itself (format, limits, how many different devices agree) and a person reviews the doubtful ones.
+  const INBOX_URL = "";          // the public web app link of the community inbox (IZU-community-inbox.gs); empty = sharing is not set up yet
+  const shareCfg = () => { const c = load("izuShare"); if (!c.dev) { c.dev = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); c.on = false; c.h = 20; c.a = 90; c.sent = {}; save("izuShare", c); } return c; };
+  const shareSave = (c) => { const ks = Object.keys(c.sent || {}); if (ks.length > 400) for (const k of ks.slice(0, ks.length - 400)) delete c.sent[k]; save("izuShare", c); };
+  let shareBusy = false;
+  function shareTick(n, j, sure) {
+    try {
+      if (!INBOX_URL || shareBusy || !sure || !j || typeof j.oas !== "number" || j.manual || !j.cid) return;
+      const c = shareCfg(); if (!c.on) return;
+      if (curRelay && curRelay.on) return;                                   // a re-upload says nothing about the uploading channel
+      const tip = String(j.tip || "");
+      if (/^On the (shared IZU|community AI)/.test(tip)) return;              // do not echo lists back
+      const type = j.kind === "human" && j.oas <= Math.min(60, c.h) ? "human" : j.kind === "ai" && j.oas >= Math.max(70, c.a) ? "ai" : "";
+      if (!type) return;
+      const key = type + ":" + j.cid, now = Date.now();
+      if (c.sent[key] && now - c.sent[key] < 14 * 86400000) return;
+      const day = new Date().toISOString().slice(0, 10); if (c.day !== day) { c.day = day; c.nDay = 0; } if ((c.nDay || 0) >= 25) return;
+      const src = /^YouTube Music labels/.test(tip) ? "label" : /disclosed|says its music is AI/.test(tip) ? "disclosed" : /^Marked as AI by/.test(tip) ? "web" : /^Probably human|^Rated human/.test(tip) ? "check" : "other";
+      const ev = tip.replace(/\s+/g, " ").replace(/^⚠[^.]*\.\s*/, "").trim().slice(0, 300);
+      if (ev.length < 20) return;
+      const v = videoNow();
+      shareBusy = true; c.sent[key] = now; c.nDay = (c.nDay || 0) + 1; shareSave(c);
+      GM_xmlhttpRequest({ method: "POST", url: INBOX_URL, headers: { "Content-Type": "text/plain;charset=utf-8" }, timeout: 20000,
+        data: JSON.stringify({ v: 1, type, cid: j.cid, name: String(n.artist || "").slice(0, 80), song: String(n.title || "").slice(0, 120), vid: v && v.id || "", score: Math.round(j.oas), src, ev, dev: c.dev, ver: (() => { try { return GM_info.script.version; } catch (e) { return ""; } })() }),
+        onload: (r) => { shareBusy = false; if (String(r.responseText || "").trim().slice(0, 2) !== "ok") { const c2 = shareCfg(); delete c2.sent[key]; c2.nDay = Math.max(0, (c2.nDay || 1) - 1); shareSave(c2); } },
+        onerror: () => { shareBusy = false; const c2 = shareCfg(); delete c2.sent[key]; shareSave(c2); }, ontimeout: () => { shareBusy = false; } });
+    } catch (e) { shareBusy = false; }
+  }
+
   // ---------- the shared IZU community list (lists/community.json in the GitHub repository): channels / artists that people reported WITH evidence ----------
   const COMM_URL = "https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/lists/community.json";
   let comm = new Map();
@@ -319,6 +352,7 @@
     const text = await request(COMM_URL + "?t=" + Math.floor(Date.now() / 600000), "application/json", 30000);
     let j; try { j = text && JSON.parse(text); } catch (e) { return; }
     if (!j || !Array.isArray(j.entries)) return;
+    if (INBOX_URL) { const t2 = await request(INBOX_URL + "?export=1", "application/json", 30000); try { const j2 = t2 && JSON.parse(t2); if (j2 && Array.isArray(j2.entries)) j.entries = j.entries.concat(j2.entries); } catch (e) {} }
     commIndex(j); save("izuComm", { j }); save("izuCommAt", { t: Date.now() });
   }
   loadComm().catch(() => {});
@@ -1415,6 +1449,7 @@
     if (typeof j.oas !== "number" || !(done || j.oasFixed !== undefined)) return;
     const sure = j.oasFixed !== undefined || !isThin(aiState) || sheetAgrees(n, j.oas);
     setQ(n.key, j.oas, sure);
+    shareTick(n, j, sure);
     const cq = nextInQueue(0); if (cq) setQ(cq.key, j.oas, sure);
   }
   const prefetched = new Set();
@@ -1738,6 +1773,21 @@
       box.appendChild(inp); box.appendChild(tg);
       panel.appendChild(box);
       panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;margin-top:5px;line-height:1.45;", "Only when the check is complete and trustworthy, never because sources failed to answer."));
+    }
+    {
+      panel.appendChild(sec("Share to the community"));
+      if (!INBOX_URL) panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;line-height:1.45;", "Not set up yet."));
+      else {
+        const c = shareCfg(), box = mk("div", "display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;");
+        const num = (val, lo, hi, onch) => { const i = document.createElement("input"); i.type = "number"; i.min = String(lo); i.max = String(hi); i.value = val; i.style.cssText = "width:46px;padding:1px 2px;border:0;border-bottom:1px solid " + HS(60, 78, .6) + ";border-radius:0;background:transparent;color:#fff;font:700 14px 'YouTube Sans',Roboto,sans-serif;text-align:center;outline:none;-moz-appearance:textfield;"; for (const ev of ["keydown", "keyup", "keypress"]) i.addEventListener(ev, (e) => e.stopPropagation()); i.addEventListener("change", () => { const x = Math.max(lo, Math.min(hi, Math.round(+i.value) || val)); i.value = x; onch(x); }); return i; };
+        const tg = mk("span", "cursor:pointer;user-select:none;font-weight:700;letter-spacing:1.2px;font-size:12.5px;text-transform:uppercase;", "");
+        const paint = () => { const k = shareCfg(); tg.textContent = k.on ? "◆ on" : "◇ off"; tg.style.color = k.on ? "hsl(150,65%,68%)" : "rgba(255,255,255,.55)"; };
+        tg.addEventListener("click", (ev) => { ev.stopPropagation(); const k = shareCfg(); k.on = !k.on; shareSave(k); paint(); }); paint();
+        box.appendChild(mk("span", "opacity:.92;", "Send human at or below")); box.appendChild(num(Math.min(60, c.h), 0, 60, (x) => { const k = shareCfg(); k.h = x; shareSave(k); }));
+        box.appendChild(mk("span", "opacity:.92;", "and AI at or above")); box.appendChild(num(Math.max(70, c.a), 70, 100, (x) => { const k = shareCfg(); k.a = x; shareSave(k); })); box.appendChild(tg);
+        panel.appendChild(box);
+        panel.appendChild(mk("div", "opacity:.62;font-size:11.5px;line-height:1.45;margin-top:5px;", "Off by default. Only finished, trustworthy checks of the real channel (never re-uploads or songs you marked yourself) are sent, with the evidence and a random device code. Human at most 60, AI at least 70."));
+      }
     }
     if (S && Array.isArray(S.report) && S.report.length && typeof S.report[0] === "object") {
       const chip = (st, text, title) => mk("span", "display:inline-block;padding:2px 10px;border-radius:4px;font-size:12.5px;max-width:100%;" + (st === "found" ? "white-space:normal;overflow-wrap:anywhere;" : "white-space:nowrap;") +
