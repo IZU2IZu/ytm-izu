@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.36
+// @version      4.37
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -362,6 +362,21 @@
     if (cid && comm.has("c:" + cid)) return comm.get("c:" + cid);
     for (const nm of names) { const k = norm(nm || ""); if (k && comm.has("n:" + k)) return comm.get("n:" + k); }
     return null;
+  }
+  // One-tap report: the person only says AI or human, the script adds channel, score and its own evidence and sends it to the community inbox.
+  // Taps alone never publish anything: the inbox holds them for review until several different devices agree.
+  function sendReport(type, done) {
+    try {
+      const n = nowKey(), v = videoNow(), j = lastJudge, cid = (j && j.cid) || (v && v.channelId) || "";
+      if (!INBOX_URL || !n || !/^UC[0-9A-Za-z_-]{22}$/.test(cid)) { window.open(reportUrl(n), "_blank"); done("No channel id for this song, so the GitHub form was opened instead."); return; }
+      const c = shareCfg(); c.rep = c.rep || {}; const key = type + ":" + cid, now = Date.now();
+      if (c.rep[key] && now - c.rep[key] < 14 * 86400000) { done("You already reported this one. Thank you!"); return; }
+      const ev = ("Listener report: marked as " + (type === "ai" ? "AI" : "human") + " by one listener. IZU score " + (j && typeof j.oas === "number" ? Math.round(j.oas) : "n/a") + ". " + String(j && typeof j.oas === "number" && j.tip || "").replace(/\s+/g, " ")).slice(0, 300);
+      GM_xmlhttpRequest({ method: "POST", url: INBOX_URL, headers: { "Content-Type": "text/plain;charset=utf-8" }, timeout: 20000,
+        data: JSON.stringify({ v: 1, type, cid, name: String(n.artist || "").slice(0, 80), song: String(n.title || "").slice(0, 120), vid: v && v.id || "", score: j && typeof j.oas === "number" ? Math.round(j.oas) : (type === "ai" ? 90 : 10), src: "user", ev, dev: c.dev, ver: (() => { try { return GM_info.script.version; } catch (e) { return ""; } })() }),
+        onload: (r) => { const t = String(r.responseText || "").trim(); if (t.slice(0, 2) === "ok") { const c2 = shareCfg(); c2.rep = c2.rep || {}; c2.rep[key] = Date.now(); shareSave(c2); done("Thank you! Sent. It goes live once other listeners agree or it has been checked."); } else done("Not sent (" + t.slice(0, 60) + "). Try again later."); },
+        onerror: () => done("Could not reach the community list. Try again later."), ontimeout: () => done("Timed out. Try again later.") });
+    } catch (e) { done("Could not send."); }
   }
   function reportUrl(n) {
     const v = videoNow(), q = new URLSearchParams({ template: "report.yml", title: "Report: " + (n ? n.artist : ""), artist: n ? n.artist : "", song: n ? n.title : "", channel_id: v && v.channelId || "", url: v && v.id ? "https://music.youtube.com/watch?v=" + v.id : "" });
@@ -1698,6 +1713,9 @@
     panel.style.backgroundImage = "repeating-linear-gradient(60deg,rgba(255,255,255,.022) 0 1px,transparent 1px 30px),repeating-linear-gradient(120deg,rgba(255,255,255,.02) 0 1px,transparent 1px 30px),linear-gradient(160deg," + HS(40, 16, .88) + "," + HS(36, 8, .94) + ")";
     panel.style.backgroundColor = "transparent";
     panel.style.border = "1px solid " + HS(50, 80, .2);
+    { const bx = mk("div", "position:sticky;top:0;height:0;z-index:3;text-align:right;overflow:visible;");   // a close button that stays in view (phones have no Esc key)
+      const xb = mk("div", "display:inline-block;width:34px;height:34px;line-height:34px;margin:-17px -19px 0 0;border-radius:50%;text-align:center;font-size:18px;cursor:pointer;user-select:none;-webkit-user-select:none;background:" + HS(50, 22, .75) + ";box-shadow:inset 0 0 0 1px " + HS(60, 80, .3) + ";", "\u2715", "Close");
+      xb.addEventListener("click", (ev) => { ev.stopPropagation(); hidePanel(); }); bx.appendChild(xb); panel.appendChild(bx); }
     panel.style.borderRadius = "14px";
     panel.style.backdropFilter = panel.style.webkitBackdropFilter = "blur(20px) saturate(1.3)";
     panel.style.boxShadow = "0 16px 46px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35), 0 0 34px " + HS(65, 55, .18) + ", inset 0 1px 0 rgba(255,255,255,.1)";
@@ -1840,7 +1858,13 @@
       btn("\u21bb", "Re-check", "Throw away the remembered result and run the whole check again", () => { recheck(); return "Checking again from scratch\u2026"; });
       btn("\u2606", "Save cover", "Add this song's cover to your art pool", () => artSave());
       btn("\u25a3", artMap()[artKey()] ? "Original" : "My art", artMap()[artKey()] ? "Show this song's own cover again" : "Show a picture from your art pool instead of this song's cover", () => { const t = artMap()[artKey()] ? artUse(false) : artUse(true); renderPanel(); return t; });
-      btn("\u2691", "Report", "Report this channel / artist to the shared community list (opens GitHub)", () => { window.open(reportUrl(nowKey()), "_blank"); });
+      btn("\u2691", "Report", "Tell us if this artist is AI or human: one tap, we add the details", () => {
+        note.textContent = ""; note.appendChild(mk("div", "margin-bottom:6px;", "Is this artist AI or human?"));
+        const row = mk("div", "display:flex;gap:8px;");
+        const ch = (label, type, flex) => { const b = mk("div", "flex:" + flex + ";text-align:center;padding:10px 4px;border-radius:10px;cursor:pointer;font-weight:600;user-select:none;-webkit-user-select:none;background:" + HS(55, type ? 32 : 18, .5) + ";box-shadow:inset 0 0 0 1px " + HS(60, 75, .3) + ";", label);
+          b.addEventListener("click", (ev) => { ev.stopPropagation(); if (!type) { note.textContent = ""; return; } note.textContent = "Sending\u2026"; sendReport(type, (m) => { note.textContent = m; }); }); row.appendChild(b); };
+        ch("AI", "ai", 1); ch("Human", "human", 1); ch("Cancel", "", .6); note.appendChild(row);
+      });
       const ub = btn("\u21e1", "Updates", "Check whether a newer version is on GitHub", () => { if (upd.list.length) { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); return; } checkUpdates(true); return "Checking for updates\u2026"; });
       const paintU = () => { const lab = ub.children[1]; lab.textContent = upd.list.length ? "Update!" : "Updates"; ub.style.boxShadow = "inset 0 0 0 1px " + (upd.list.length ? "#ffd479" : HS(60, 78, .22)); if (!upd.busy && upd.at && note.textContent.indexOf("Checking for updates") === 0) note.textContent = updText(); };
       upd.subs = upd.subs.slice(-2); upd.subs.push(paintU); paintU(); if (!upd.at && !upd.busy) checkUpdates(false);

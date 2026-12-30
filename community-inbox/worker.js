@@ -33,8 +33,8 @@ function validate(o) {
   if (!/^UC[0-9A-Za-z_-]{22}$/.test(String(o.cid || ""))) return "channelId";
   if (!/^[a-z0-9]{10,32}$/.test(String(o.dev || ""))) return "device";
   const sc = Number(o.score); if (!isFinite(sc) || sc < 0 || sc > 100) return "score";
-  if (o.type === "human" && sc > 60) return "score does not fit human";
-  if (o.type === "ai" && sc < 70) return "score does not fit ai";
+  if (o.src !== "user" && o.type === "human" && sc > 60) return "score does not fit human";
+  if (o.src !== "user" && o.type === "ai" && sc < 70) return "score does not fit ai";
   const ev = clean(o.ev, 400); if (ev.length < 20 || !/[A-Za-z\u00C0-\u1FFF\u3040-\u9FFF]{4}/.test(ev)) return "evidence too short";
   if (/(https?:\/\/\S+.*){3,}/.test(ev)) return "too many links";
   if (!clean(o.name, 80)) return "name";
@@ -50,6 +50,7 @@ async function aggregate(db, cid) {
   const type = ai.size >= hu.size ? "ai" : "human", n = Math.max(ai.size, hu.size);
   let status;
   if (ai.size && hu.size) status = "conflict";
+  else if ([...srcs].every((x) => x === "user")) status = n >= LIM.aiReview ? "review" : "pending";   // listener taps alone never go live by themselves
   else if (type === "human") status = n >= LIM.humanAuto ? "auto" : "pending";
   else status = (srcs.has("label") || srcs.has("disclosed")) && n >= LIM.aiLabelAuto ? "auto" : n >= LIM.aiReview ? "review" : "pending";
   await db.prepare("INSERT INTO candidates (cid, name, type, ai_n, human_n, devices, avg, srcs, ev, status, review, updated) VALUES (?,?,?,?,?,?,?,?,?,?,'',?) ON CONFLICT(cid) DO UPDATE SET name=?, type=?, ai_n=?, human_n=?, devices=?, avg=?, srcs=?, ev=?, status=?, updated=?")
