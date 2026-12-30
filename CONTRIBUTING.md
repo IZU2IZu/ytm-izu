@@ -8,8 +8,8 @@ The scripts read `lists/community.json`. Entries there raise or lower the score 
 
 How to add one:
 1. In the Details panel of the script, tap **Report**, then **AI** or **Human**. That is all: no account needed, the script adds the details. (For a report with written evidence you can still use *Issues → New issue → Report a channel or artist*.)
-2. Fill in **evidence**. No evidence, no entry.
-3. A maintainer accepts it when there is clear evidence, or when two independent reports agree, and adds it to `lists/community.json`:
+2. For a GitHub report, fill in **evidence**: no evidence, no entry.
+3. Taps that several devices agree on appear in the admin page of the inbox and are accepted after a check. Entries with clear evidence can also be added to `lists/community.json`:
 
 ```json
 { "type": "ai", "channelId": "UC...", "name": "Artist name", "evidence": "Channel description says: made with Suno", "reports": 2 }
