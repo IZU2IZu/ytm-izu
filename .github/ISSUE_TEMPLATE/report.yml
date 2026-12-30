@@ -1,0 +1,44 @@
+name: Report a channel or artist (AI or human)
+description: Add an entry to the shared community list. Evidence is required.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. A wrong "AI" label can hurt a real artist, so **a report without evidence is ignored**.
+        Good evidence: the artist or channel says it uses AI tools, a tool name in the description (Suno, Udio ...), a verified human artist page, interviews, live shows.
+        Not evidence: "it sounds like AI", "I don't like it".
+  - type: dropdown
+    id: type
+    attributes:
+      label: Is it AI or human?
+      options: ["AI", "Human"]
+    validations:
+      required: true
+  - type: input
+    id: artist
+    attributes:
+      label: Artist / channel name
+    validations:
+      required: true
+  - type: input
+    id: channel_id
+    attributes:
+      label: YouTube channel ID (starts with UC...)
+      description: Filled in automatically when you use the "Report" link inside the script.
+  - type: input
+    id: song
+    attributes:
+      label: Example song
+  - type: input
+    id: url
+    attributes:
+      label: Link to the song
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links or quotes. At least one concrete thing.
+    validations:
+      required: true

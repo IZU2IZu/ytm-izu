@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.31
+// @version      4.33
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -13,7 +13,6 @@
 // @grant        GM_deleteValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_info
-// @connect      raw.githubusercontent.com
 // @grant        unsafeWindow
 // @connect      itunes.apple.com
 // @connect      music.163.com
@@ -264,6 +263,74 @@
     }
   }
   try { indexList(GM_getValue(LIST_KEY, [])); } catch (e) {}
+
+
+  // ---------- "my art": keep the song, change the picture. Save covers you like into a pool (one tap), then swap a song's picture for one from the pool ----------
+  const artPool = () => (load("izuArt").list || []).filter((u) => typeof u === "string");
+  const artMap = () => load("izuArtMap").m || {};
+  const artKey = () => { const n = nowKey(); if (!n) return ""; const v = videoNow(); return (v && v.id && overlap(v.title, n.title) ? v.id : "") || "k:" + n.key; };
+  function coverUrl() {
+    const md = navigator.mediaSession && navigator.mediaSession.metadata, a = md && md.artwork && md.artwork.length ? md.artwork[md.artwork.length - 1].src : "";
+    return a ? a.replace(/=w\d+-h\d+[^&]*/, "=w544-h544-l90-rj") : "";
+  }
+  function artSave() {
+    const u = coverUrl(); if (!u) return "No cover found.";
+    const list = artPool(); if (list.includes(u)) return "That cover is already in your art pool (" + list.length + ").";
+    list.push(u); save("izuArt", { list: list.slice(-80) }); return "Saved to your art pool (" + Math.min(list.length, 80) + " pictures).";
+  }
+  function artUse(on) {
+    const k = artKey(); if (!k) return "";
+    const m = artMap();
+    if (!on) { delete m[k]; save("izuArtMap", { m }); artPaint(); return "Original cover is back."; }
+    const own = coverUrl(), pool = artPool().filter((u) => u !== own);
+    if (!pool.length) return "Your art pool is empty. Play a song whose cover you like and tap \u201cSave this cover to my art pool\u201d first.";
+    m[k] = pool[Math.floor(Math.random() * pool.length)];
+    const ks = Object.keys(m); if (ks.length > 300) delete m[ks[0]];
+    save("izuArtMap", { m }); artPaint(); return "Done: this song now shows a picture from your pool.";
+  }
+  let artEl = null;
+  function artPaint() {
+    try {
+      const k = artKey(), u = k && artMap()[k];
+      const v = document.querySelector("ytmusic-player video, #movie_player video, video"), r = v && v.getBoundingClientRect();
+      if (!u || !r || r.width < 160 || r.height < 90 || r.bottom < 0 || r.top > innerHeight) { if (artEl) artEl.style.display = "none"; return; }
+      if (!artEl) { artEl = document.createElement("img"); artEl.id = "izu-art"; artEl.style.cssText = "position:fixed;z-index:4;object-fit:cover;pointer-events:none;border-radius:12px"; document.body.appendChild(artEl); }
+      if (artEl.dataset.u !== u) { artEl.dataset.u = u; artEl.src = u; }
+      artEl.style.cssText += ";display:block;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
+    } catch (e) {}
+  }
+  setInterval(artPaint, 500);
+
+  // ---------- the shared IZU community list (lists/community.json in the GitHub repository): channels / artists that people reported WITH evidence ----------
+  const COMM_URL = "https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/lists/community.json";
+  let comm = new Map();
+  function commIndex(j) {
+    const m = new Map();
+    for (const e of (j && j.entries) || []) {
+      if (!e || (e.type !== "ai" && e.type !== "human") || !(e.evidence || "").trim()) continue;     // no evidence, no entry
+      if (e.channelId) m.set("c:" + e.channelId, e);
+      if (e.name) m.set("n:" + norm(e.name), e);
+    }
+    comm = m;
+  }
+  async function loadComm() {
+    try { const c = load("izuComm"); if (c && c.j) commIndex(c.j); } catch (e) {}
+    try { const at = (load("izuCommAt") || {}).t || 0; if (comm.size && Date.now() - at < 6 * 3600 * 1000) return; } catch (e) {}
+    const text = await request(COMM_URL + "?t=" + Math.floor(Date.now() / 600000), "application/json", 30000);
+    let j; try { j = text && JSON.parse(text); } catch (e) { return; }
+    if (!j || !Array.isArray(j.entries)) return;
+    commIndex(j); save("izuComm", { j }); save("izuCommAt", { t: Date.now() });
+  }
+  loadComm().catch(() => {});
+  function commHit(names, cid) {
+    if (cid && comm.has("c:" + cid)) return comm.get("c:" + cid);
+    for (const nm of names) { const k = norm(nm || ""); if (k && comm.has("n:" + k)) return comm.get("n:" + k); }
+    return null;
+  }
+  function reportUrl(n) {
+    const v = videoNow(), q = new URLSearchParams({ template: "report.yml", title: "Report: " + (n ? n.artist : ""), artist: n ? n.artist : "", song: n ? n.title : "", channel_id: v && v.channelId || "", url: v && v.id ? "https://music.youtube.com/watch?v=" + v.id : "" });
+    return "https://github.com/IZU2IZu/ytm-izu/issues/new?" + q.toString();
+  }
   async function loadList() {
     if (byId.size && Date.now() - GM_getValue(LIST_AT_KEY, 0) < LIST_MS) return;
     const text = await request(LIST_URL, "application/json", 90000);   // big file (a few MB): give it time
@@ -1529,6 +1596,8 @@
     const mark = R.on && R.who ? marks[nameKey(R.who)] || "" : markOf(n.artist, cid);
     if (mark) return { kind: mark === "ai" ? "ai" : "human", oas: mark === "ai" ? 100 : 0, manual: true, tip: "You marked this artist as " + (mark === "ai" ? "AI" : "human") + ".", cid };
     if (officialLabelNow()) return { kind: "ai", oas: 99, tip: "YouTube Music labels this song as AI.", cid };
+    const CM = commHit([n.artist].concat(R.on ? R.all : []), cid);      // the shared IZU community list (entries need evidence)
+    if (CM) return { kind: CM.type === "ai" ? "ai" : "human", oas: CM.type === "ai" ? 92 : 8, cid, tip: "On the shared IZU community list as " + (CM.type === "ai" ? "AI" : "human") + ": " + CM.evidence + (CM.reports ? " (" + CM.reports + " reports)" : "") };
     const L0 = listHit(n.artist, cid);
     const L = R.on && L0 && !L0.strong ? null : L0;          // weak list guesses about the channel do not apply to a re-upload
     const Rk = REMEMBER && R.on ? R.all.map((w) => known[nameKey(w)]).find(Boolean) : null;
@@ -1708,6 +1777,9 @@
       { const ut = mk("div", "margin-top:12px;font-size:11.5px;line-height:1.5;opacity:.8;", updText()), ua = mk("div", "margin-top:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check for updates");
         const paint = () => { ut.textContent = updText(); ut.style.color = upd.list.length ? "#ffd479" : ""; ua.textContent = upd.list.length ? "Update now" : "Check for updates"; };
         ua.addEventListener("click", (ev) => { ev.stopPropagation(); if (upd.list.length) { for (const u of upd.list) window.open(UPD_BASE + UPD_FILES[u.k], "_blank"); } else checkUpdates(true); });
+        { const am = mk("div", "margin-top:12px;font-size:11.5px;line-height:1.5;opacity:.8;", "My art: " + artPool().length + " pictures in your pool."), line = (t, fn) => { const e = mk("div", "margin-top:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", t); e.addEventListener("click", (ev) => { ev.stopPropagation(); am.textContent = fn() || ""; }); return e; };
+          panel.appendChild(am); panel.appendChild(line("Save this cover to my art pool", artSave)); panel.appendChild(line(artMap()[artKey()] ? "Use the original cover for this song" : "Use my art for this song", () => (artMap()[artKey()] ? artUse(false) : artUse(true)))); }
+        { const rp = mk("div", "margin-top:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Report this channel / artist to the community list"); rp.addEventListener("click", (ev) => { ev.stopPropagation(); window.open(reportUrl(nowKey()), "_blank"); }); panel.appendChild(rp); }
         upd.subs = upd.subs.slice(-2); upd.subs.push(paint); paint(); panel.appendChild(ut); panel.appendChild(ua); if (!upd.at && !upd.busy) checkUpdates(true); }
       const again = mk("div", "margin-top:10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;opacity:.9;", "Check again from scratch"); again.addEventListener("click", (ev) => { ev.stopPropagation(); recheck(); }); panel.appendChild(again); }
     { const fl = flagOf(nowKey()); if (fl) panel.appendChild(mk("div", "margin-top:10px;font-size:12px;line-height:1.45;", "⚑ " + fl.t)); }

@@ -11,6 +11,7 @@ Userscripts for **YouTube Music** (music.youtube.com): an AI-vs-human score for 
 - **Release year** next to the artist.
 - **Colours that follow the song** (one hue, light and deep shades) on the player, the Up-next marks and the menus. Grey covers give a grey theme.
 - **Shared sheet (optional).** Each finished check can be logged to *your own* Google Sheet through *your own* Apps Script, so several devices share one record and can use it as a second opinion.
+- **My art.** Keep the song, change the picture: save covers you like into a pool (one tap in Details), then show a picture from the pool instead of a song's own cover. Per song, reversible, nothing is downloaded: it only remembers the links.
 - **Update notice.** The helper tells you when a new version is on GitHub.
 
 ## Install
@@ -38,6 +39,10 @@ Do not install the all-in-one and the phone script on the same device.
 1. Create a Google Sheet and open *Extensions → Apps Script*.
 2. Paste [`IZU-sheet-all.gs`](IZU-sheet-all.gs) as the **only** file in the project (it has no keys or links in it), then *Deploy → New deployment → Web app*, execute as **you**, access **Anyone**.
 3. Install the shared sheet script. On first use it asks for your web app link once per device and remembers it. **The link is never stored in this repository**; anyone who has it can write to your sheet, so do not publish it.
+
+## Community list
+
+People can report channels and artists as AI or human, **with evidence**, through an issue form (there is a *Report* link inside the Details panel). Accepted entries live in [`lists/community.json`](lists/community.json) and every device picks them up. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 
