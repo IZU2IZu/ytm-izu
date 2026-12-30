@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.38
+// @version      4.39
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -1698,7 +1698,11 @@
 
   let badge = null, lastJudge = null, curDetail = "", panel = null;
   // The panel is laid out to fit without scrolling: a scale bar, a short summary, then the sources as small chips.
-  const FX_ROWS = [["bar", "Galaxy bar", "The glass bar beside the cover"], ["particles", "Particles", "Lights drifting over the page"], ["shapes", "Floating shapes", "Crystals you can drag and break"], ["tracks", "Light tracks", "Streaks flying out from behind the cover"], ["stars", "Twinkling stars", "Stars and the occasional constellation"], ["adapt", "Song colours", "The whole theme follows each cover (off = a calm fixed violet)"]];
+  const FX_GROUPS = [
+    ["Layout", [["square", "Square layout", "Thumbnails and Up Next as squares (off = YouTube's own layout)"], ["bars", "Adaptive screen", "Cuts away the black bars around videos (off = the video as it is)"]]],
+    ["Effects", [["bar", "Galaxy bar", "The glass bar beside the cover"], ["particles", "Particles", "Lights drifting over the page"], ["shapes", "Floating shapes", "Crystals you can drag and break"], ["tracks", "Light tracks", "Streaks flying out from behind the cover"], ["stars", "Twinkling stars", "Stars and the occasional constellation"]]],
+    ["Colour", [["adapt", "Song colours", "The whole theme follows each cover (off = a calm fixed violet)"]]],
+  ];
   const fxGet = () => { try { return JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; } catch (e) { return {}; } };
   const fxSet = (k, on) => { const o = fxGet(); o[k] = !!on; try { localStorage.setItem("izuFx", JSON.stringify(o)); } catch (e) {} };
   let panelTab = "score", panelTech = false;
@@ -1814,8 +1818,10 @@
       };
       const secS = (t) => { const e = sec(t); e.style.margin = "16px 0 2px"; return e; };
       const fx = fxGet();
-      setPg.appendChild(secS("Look"));
-      FX_ROWS.forEach(([key, title, sub], i) => setPg.appendChild(row(title, sub, fx[key] !== false, (on) => fxSet(key, on), null, i === FX_ROWS.length - 1)));
+      for (const [gname, items] of FX_GROUPS) {
+        setPg.appendChild(secS(gname));
+        items.forEach(([key, title, sub], i) => setPg.appendChild(row(title, sub, fx[key] !== false, (on) => fxSet(key, on), null, i === items.length - 1)));
+      }
       try { const vs = JSON.parse(document.documentElement.getAttribute("data-izu-ver") || "{}"); if (!vs.all && !vs.phone) setPg.appendChild(mk("div", "opacity:.55;font-size:11.5px;line-height:1.45;margin-top:6px;", "These switches control the all-in-one (computer) or phone script. Neither seems to be installed here.")); } catch (e) {}
       setPg.appendChild(secS("Skipping"));
       const aInp = num(skipAt || 70, 1, 100, (x) => { if (skipAt) setSkipAt(x); });
@@ -1832,6 +1838,15 @@
         setPg.appendChild(lim);
         setPg.appendChild(mk("div", "opacity:.55;font-size:11.5px;line-height:1.45;margin-top:4px;", "Human at most 60, AI at least 70. The Report button on the Score page works without this."));
       }
+    }
+    {   // brand line
+      let ver = ""; try { ver = GM_info.script.version; } catch (e) {}
+      const br = mk("div", "display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 2px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;letter-spacing:2.6px;text-transform:uppercase;opacity:.6;cursor:pointer;", "");
+      br.appendChild(mk("span", "color:" + HS(70, 78, 1) + ";letter-spacing:0;", "\u2726"));
+      br.appendChild(mk("span", "font-weight:700;letter-spacing:4px;", "IZU"));
+      br.appendChild(mk("span", "letter-spacing:1.4px;opacity:.7;", "YTM" + (ver ? " \u00b7 " + ver : "")));
+      br.title = "Open the IZU project page on GitHub"; br.addEventListener("click", (ev) => { ev.stopPropagation(); window.open("https://github.com/IZU2IZu/ytm-izu", "_blank"); });
+      setPg.appendChild(br);
     }
     if (S && Array.isArray(S.report) && S.report.length && typeof S.report[0] === "object") {
       const chip = (st, text, title) => mk("span", "display:inline-block;padding:2px 10px;border-radius:4px;font-size:12.5px;max-width:100%;" + (st === "found" ? "white-space:normal;overflow-wrap:anywhere;" : "white-space:nowrap;") +

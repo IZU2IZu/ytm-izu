@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YTM IZU - all in one (grid, HD covers, particles, galaxy glass, theme colour, galaxy bars)
-// @version      5.6
+// @version      5.7
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js
 // @match        https://music.youtube.com/*
@@ -12,7 +12,7 @@
    PART 1: grid, covers, particles, chips, IZU, galaxy glass, floating crystals
    ================================================================== */
 // ---- on/off switches (set in the Details panel of the lookup helper, Settings page; shared through localStorage "izuFx") ----
-const FX = { bar: true, particles: true, shapes: true, tracks: true, stars: true, adapt: true };
+const FX = { bar: true, particles: true, shapes: true, tracks: true, stars: true, adapt: true, bars: true, square: true };
 function fxLoad() {
   try {
     const o = JSON.parse(localStorage.getItem("izuFx") || "{}") || {}; let ch = false;
@@ -559,8 +559,17 @@ ytmusic-player-page #side-panel ytmusic-section-list-renderer {
   st.id = "ytm-allinone-css";
   // the grid / square-cover rules must not touch pop-up windows (Save to playlist etc.), or their cards get blown up
   const NOT_POPUP = ":not(:is(ytmusic-popup-container, tp-yt-paper-dialog, ytmusic-dialog) *)";
-  st.textContent = css.replace(/ytmusic-carousel-shelf-renderer(?![\w-])/g, "ytmusic-carousel-shelf-renderer" + NOT_POPUP);
-  document.head.appendChild(st);
+  const cssAll = css.replace(/ytmusic-carousel-shelf-renderer(?![\w-])/g, "ytmusic-carousel-shelf-renderer" + NOT_POPUP);
+  // the square grid (home thumbnails, Up Next squares) is its own style sheet, so "Square layout: off" can give YouTube's own layout back
+  const iSq1 = cssAll.indexOf("/* ---------- grid ---------- */"), iSq2 = cssAll.indexOf("/* ---------- minimal chrome");
+  if (iSq1 > 0 && iSq2 > iSq1) {
+    st.textContent = cssAll.slice(0, iSq1);
+    document.head.appendChild(st);
+    const stSq = document.createElement("style"); stSq.id = "ytm-allinone-squares"; stSq.textContent = cssAll.slice(iSq1, iSq2); document.head.appendChild(stSq);
+    const stRest = document.createElement("style"); stRest.id = "ytm-allinone-css2"; stRest.textContent = cssAll.slice(iSq2); document.head.appendChild(stRest);
+    const sqSync = () => { stSq.disabled = !FX.square; document.documentElement.classList.toggle("izu-no-squares", !FX.square); };
+    sqSync(); window.addEventListener("izu-fx", sqSync);
+  } else { st.textContent = cssAll; document.head.appendChild(st); }
 
   // The top ribbon (profile picture, full search bar) follows the sidebar: open sidebar = shown. When the page can tell us whether the
   // sidebar is open we use that (so the two can never get out of step); otherwise each press of the hamburger just toggles.
@@ -687,7 +696,7 @@ ytmusic-player-page #side-panel ytmusic-section-list-renderer {
   const bctx = bcv.getContext("2d", { willReadFrequently: true });
   let barKey = "", barN = 0, barSong = "", barBlocked = false;
   function sampleBars() {
-    if (!BARS || barBlocked) { vcrop = null; return; }
+    if (!BARS || !FX.bars || barBlocked) { vcrop = null; barKey = ""; barN = 0; return; }
     const v = document.querySelector("video");
     if (!document.body.classList.contains("ytm-player-open") || !bigEl || bigEl.tagName === "IMG" || !v || v.readyState < 2 || !v.videoWidth) return;
     const song = (v.currentSrc || "") + "|" + Math.round(v.duration || 0);
