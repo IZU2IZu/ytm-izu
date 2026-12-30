@@ -48,7 +48,7 @@ People can report channels and artists as AI or human, **with evidence**, throug
 
 In Details → *Share to the community* you can let your device send **strong** results to a public inbox: songs rated human at or below a limit you choose (**at most 60**) and AI at or above a limit (**at least 70**). Only finished, trustworthy checks of the real channel are sent (never re-uploads, never songs you marked yourself), with the evidence text and a random device code. Nothing about you or your listening history is sent.
 
-The inbox ([`IZU-community-inbox.gs`](IZU-community-inbox.gs)) checks every report by itself (format, score and evidence rules, daily limits per device) and groups reports per channel. Human entries pass automatically when 5 different devices agree. **AI entries need a person**, unless YouTube's own AI label or the channel's own admission is the evidence. Disagreeing reports ("conflict") always wait for a person.
+The inbox ([`community-inbox/alternative-apps-script.gs`](IZU-community-inbox.gs)) checks every report by itself (format, score and evidence rules, daily limits per device) and groups reports per channel. Human entries pass automatically when 5 different devices agree. **AI entries need a person**, unless YouTube's own AI label or the channel's own admission is the evidence. Disagreeing reports ("conflict") always wait for a person.
 
 ## Privacy
 

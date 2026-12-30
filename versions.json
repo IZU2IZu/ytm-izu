@@ -1,7 +1,7 @@
 {
-  "lookup": "4.35",
+  "lookup": "4.36",
   "all": "5.5",
   "sheet": "2.9",
   "phone": "1.5",
-  "note": "optional auto-share to the community inbox"
+  "note": "community inbox is live (opt-in sharing in Details)"
 }

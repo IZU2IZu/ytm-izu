@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTM IZU - year lookup (helper)
 // @namespace    izu
-// @version      4.35
+// @version      4.36
 // @updateURL    https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @downloadURL  https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js
 // @description  Release year + AI / human badge. Uses YouTube's AI label, a community list of AI channels, AI wording in many languages, release/upload dates, Wikipedia + Wikidata (many languages), MusicBrainz, Apple Music and Deezer history, and your own marks (click the badge). Install it NEXT TO "YTM IZU - all in one".
@@ -87,6 +87,8 @@
 // @connect      www.youtube.com
 // @connect      youtube.com
 // @connect      raw.githubusercontent.com
+// @connect      izu-community.workers.dev
+// @connect      workers.dev
 // @connect      script.google.com
 // @connect      script.googleusercontent.com
 // @connect      www.wikidata.org
@@ -306,7 +308,7 @@
 
   // ---------- auto-share to the community inbox (opt-in): strong AI / strong human results go to a public inbox with their evidence ----------
   // The inbox checks every report by itself (format, limits, how many different devices agree) and a person reviews the doubtful ones.
-  const INBOX_URL = "";          // the public web app link of the community inbox (IZU-community-inbox.gs); empty = sharing is not set up yet
+  const INBOX_URL = "https://izu-community.izu-community.workers.dev/";   // the public community inbox (Cloudflare Worker, community-inbox/); empty = sharing is not set up
   const shareCfg = () => { const c = load("izuShare"); if (!c.dev) { c.dev = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); c.on = false; c.h = 20; c.a = 90; c.sent = {}; save("izuShare", c); } return c; };
   const shareSave = (c) => { const ks = Object.keys(c.sent || {}); if (ks.length > 400) for (const k of ks.slice(0, ks.length - 400)) delete c.sent[k]; save("izuShare", c); };
   let shareBusy = false;
