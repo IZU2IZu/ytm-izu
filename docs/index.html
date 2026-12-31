@@ -1,32 +1,49 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IZU for YouTube Music</title>
-<meta name="description" content="A free add-on that tells you if a song on YouTube Music is made by a person or by AI.">
-<style>:root{color-scheme:dark}*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:#000;color:#f5f5f7;font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-nav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:28px;padding:14px 20px;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);font-size:13px}
-nav a{color:#d2d2d7;text-decoration:none}nav a:hover{color:#fff}nav b{color:#fff;font-weight:600;letter-spacing:.3px}
-section{text-align:center;padding:96px 22px}.alt{background:#111113}
-.eyebrow{font-size:19px;font-weight:600;color:#bf9aff;margin:0 0 10px}
-h1{font-size:clamp(44px,9vw,92px);line-height:1.04;letter-spacing:-.03em;font-weight:700;margin:0 auto 18px;max-width:900px;background:linear-gradient(180deg,#fff,#a3a3ad);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:clamp(32px,6vw,56px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 auto 16px;max-width:760px}
-p.sub{font-size:clamp(19px,2.6vw,26px);line-height:1.3;color:#a1a1a6;margin:0 auto;max-width:680px;font-weight:400}
-.cta{display:inline-block;margin:30px 6px 0;padding:13px 26px;border-radius:980px;background:#8b5cf6;color:#fff;text-decoration:none;font-weight:500;font-size:17px;transition:transform .2s,background .2s}.cta:hover{background:#9d74f8;transform:scale(1.03)}
-.cta.ghost{background:transparent;color:#bf9aff;padding:13px 14px}.cta.ghost:hover{background:transparent;text-decoration:underline;transform:none}
-img{display:block;margin:54px auto 0;max-width:min(440px,100%);height:auto;border-radius:22px;box-shadow:0 30px 80px rgba(120,80,255,.28),0 0 0 1px rgba(255,255,255,.08)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:980px;margin:54px auto 0;text-align:left}
-.tile{background:#161618;border-radius:22px;padding:28px 26px}.tile b{display:block;font-size:21px;margin-bottom:6px}.tile span{color:#a1a1a6;font-size:16px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:980px;margin:54px auto 0}
-.step{background:#1a1a1d;border-radius:22px;padding:30px 24px}.num{font-size:44px;font-weight:700;color:#8b5cf6;line-height:1}.step h3{margin:12px 0 6px;font-size:22px}.step p{margin:0 0 4px;color:#a1a1a6;font-size:16px}
-.q{max-width:680px;margin:40px auto 0;text-align:left}.q h3{font-size:21px;margin:30px 0 4px}.q p{margin:0;color:#a1a1a6}
-footer{padding:40px 22px 70px;text-align:center;font-size:13px;color:#86868b}footer a{color:#a1a1a6}</style>
-<nav><b>✦ IZU</b><a href="#how">How it works</a><a href="#look">Make it yours</a><a href="#install">Install</a><a href="#faq">Questions</a></nav>
-<section style="padding-top:120px"><p class="eyebrow">YouTube Music</p><h1>Real or AI?<br>Now you know.</h1><p class="sub">A small diamond next to every song tells you whether a person or an AI made it. Free. No account.</p><a class="cta" href="#install">Get it</a><a class="cta ghost" href="#how">See how ›</a></section>
-<section class="alt" id="how"><p class="eyebrow">The score</p><h2>One number. Every reason.</h2><p class="sub">0 means human, 100 means AI. Tap the diamond to see exactly what was checked.</p><img src="img/score.webp" alt="The score panel">
-<div class="grid"><div class="tile"><b>Evidence, not guesses</b><span>YouTube's own AI label, public music databases and the video's own words.</span></div><div class="tile"><b>Auto-skip</b><span>Skip songs above a score you choose, only when the check is solid.</span></div><div class="tile"><b>Report in one tap</b><span>Press Report, pick AI or Human. Done.</span></div></div></section>
-<section id="look"><p class="eyebrow">Settings</p><h2>Your music. Your look.</h2><p class="sub">A switch for every effect. Or press Original look and keep YouTube Music exactly as it was, with only the diamond.</p><img src="img/settings.webp" alt="Settings"></section>
-<section class="alt" id="install"><p class="eyebrow">Install</p><h2>Ready in a minute.</h2><p class="sub">It runs through a free add-on called Violentmonkey.</p>
-<div class="steps"><div class="step"><div class="num">1</div><h3>Add Violentmonkey</h3><p>Free, from your browser's store.</p><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px" href="https://addons.mozilla.org/firefox/addon/violentmonkey/">Firefox</a><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px" href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">Chrome / Edge</a></div>
-<div class="step"><div class="num">2</div><h3>Install IZU</h3><p>Press Install on each page that opens.</p><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px" href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js">Helper</a><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px" href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js">Computer</a><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px;background:#3a3a3f" href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js">Phone</a></div>
-<div class="step"><div class="num">3</div><h3>Play a song</h3><p>Open music.youtube.com and tap the diamond.</p><a class="cta" style="margin:14px 4px 0;padding:10px 18px;font-size:15px" href="https://music.youtube.com">Open YouTube Music</a></div></div>
-<p class="sub" style="margin-top:30px;font-size:15px">Pick Computer or Phone, not both.</p></section>
-<section id="faq"><h2>Questions</h2><div class="q"><h3>Is it an AI detector?</h3><p>No. It collects evidence and shows its work. It can be wrong, so treat it as a hint.</p><h3>Why does a song say 50?</h3><p>There wasn't enough evidence either way. Open the diamond to see what was missing.</p><h3>What does it send out?</h3><p>Lookups go straight from your browser to public sources. Nothing goes to the community list unless you report a song. No tracking.</p><h3>Does it work on a phone?</h3><p>Yes, with Firefox for Android and the Phone version.</p></div></section>
-<footer>Unofficial. Not affiliated with YouTube or Google. · <a href="https://github.com/IZU2IZu/ytm-izu">Source on GitHub</a> · <a href="https://izu-community.izu-community.workers.dev/">Community list</a></footer></html>
+<meta name="description" content="A free add-on that shows whether a song on YouTube Music is made by a person or by AI.">
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}
+:root{--ink:#14202b;--teal:#2fb89a;--blue:#4a8fe0;--rose:#f0707f;--paper:#f6f7fb}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Inter","Helvetica Neue",Arial,sans-serif}
+.serif{font-family:Georgia,"Playfair Display","Times New Roman",serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;position:absolute;inset:0 0 auto 0;z-index:5}
+header b{font-size:22px;letter-spacing:.5px}header nav a{margin-left:28px;color:var(--ink);text-decoration:none;font-size:14px;padding-bottom:4px}header nav a:hover{border-bottom:2px solid var(--ink)}
+.tri{clip-path:polygon(0 0,100% 0,50% 100%)}.up{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2vw;padding:120px 5vw 60px;overflow:hidden}
+.hero .block{position:absolute;right:0;top:0;bottom:0;width:42%;background:linear-gradient(160deg,var(--teal),var(--blue) 55%,var(--rose));clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
+.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.65}
+h1{font-size:clamp(64px,12vw,170px);line-height:.9;margin:14px 0 22px;font-weight:700;letter-spacing:-.03em;color:#1f5d57}
+h1 i{color:var(--rose);font-style:normal}
+.lead{max-width:430px;font-size:18px;margin:0 0 30px}
+.btn{display:inline-block;padding:16px 34px;background:var(--rose);color:#fff;text-decoration:none;font-size:15px;letter-spacing:.5px;transition:transform .2s}.btn:hover{transform:translateY(-3px)}
+.link{margin-left:22px;color:var(--ink);font-size:14px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--ink)}
+.shot{position:relative;z-index:2;justify-self:center}.shot img{display:block;width:min(430px,86vw);border-radius:18px;box-shadow:0 40px 90px rgba(20,32,43,.35)}
+.bits{position:absolute;inset:0;pointer-events:none}.bits i{position:absolute;display:block}
+.scale{display:flex;justify-content:center;gap:0;margin:0 auto;padding:70px 5vw 20px;max-width:1100px}.scale i{flex:1;aspect-ratio:1/.9;max-width:44px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.scale i:nth-child(even){clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cap{display:flex;justify-content:space-between;max-width:1100px;margin:0 auto;padding:0 5vw 70px;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.6}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:92vh;align-items:center}
+.split>div{padding:80px 6vw}.rosebg{background:#f7b8bf;position:relative;overflow:hidden;display:grid;place-items:center;min-height:92vh}
+.rosebg:before{content:"";position:absolute;width:70%;aspect-ratio:1;background:#ee7f8b;clip-path:polygon(50% 0,100% 100%,0 100%);right:-12%;bottom:-18%}
+.rosebg img{position:relative;width:min(440px,84%);border-radius:18px;box-shadow:0 40px 90px rgba(20,32,43,.35)}
+h2{font-size:clamp(44px,7vw,96px);line-height:.95;margin:12px 0 20px;letter-spacing:-.025em;font-weight:700;color:#1f5d57}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #14202b22;margin-top:34px}.three div{padding:22px 22px 0 0}.three b{display:block;font-size:15px;letter-spacing:1.5px;text-transform:uppercase}.three span{font-size:15px;opacity:.75}
+.yellow{background:#ffe637;padding:110px 5vw;position:relative;overflow:hidden}.yellow:after{content:"";position:absolute;right:-6%;top:-20%;width:42%;aspect-ratio:1;background:#ffd400;clip-path:polygon(0 0,100% 0,50% 100%)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:46px;position:relative;z-index:2}.steps div{border-top:3px solid var(--ink);padding-top:16px}.steps em{font-style:normal;font-size:56px;font-weight:700;line-height:1}
+.steps a{display:inline-block;margin:10px 14px 0 0;color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink);text-decoration:none;font-size:15px}
+.faq{max-width:900px;margin:0 auto;padding:100px 5vw}.faq h3{font-size:22px;margin:34px 0 6px}.faq p{margin:0;opacity:.75}
+footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer a{color:inherit}
+@media(max-width:820px){.hero,.split{grid-template-columns:1fr}.hero .block{width:100%;height:46%;top:auto;clip-path:polygon(0 25%,100% 0,100% 100%,0 100%)}.three,.steps{grid-template-columns:1fr}header nav a:nth-child(n+3){display:none}.split>div{padding:60px 6vw}}</style>
+<header><b class="serif">✦ IZU</b><nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">Questions</a></nav></header>
+<section class="hero"><div class="block"></div>
+<div style="position:relative;z-index:2"><div class="eyebrow">For YouTube Music · free</div><h1 class="serif">real<br>or <i>AI?</i></h1><p class="lead">A small diamond next to every song tells you whether a person or an AI made it, and shows every reason behind it.</p><a class="btn" href="#install">Get it free</a><a class="link" href="#how">How it works</a></div>
+<div class="shot"><img src="img/score.webp" alt="The score panel"></div></section>
+<div class="scale" id="how"><i style="background:#2fb89a"></i><i style="background:#37bd9a"></i><i style="background:#44b9a4"></i><i style="background:#4eb3ad"></i><i style="background:#4a9fd0"></i><i style="background:#5a8ee0"></i><i style="background:#7c83e0"></i><i style="background:#a17bd8"></i><i style="background:#c7788f"></i><i style="background:#e26f82"></i><i style="background:#f0707f"></i><i style="background:#f0707f"></i></div>
+<div class="cap"><span>0 · human</span><span>100 · AI</span></div>
+<section class="split"><div><div class="eyebrow">The score</div><h2 class="serif">One number.<br>Every reason.</h2><p style="max-width:440px">Built from evidence you can check: YouTube's own AI label, public music databases and the words around the video. Tap the diamond to read every step.</p>
+<div class="three"><div><b>Auto-skip</b><span>Skip songs above a score you choose.</span></div><div><b>Report</b><span>One tap: AI or Human.</span></div><div><b>Your look</b><span>A switch for every effect.</span></div></div></div>
+<div class="rosebg"><img src="img/human.webp" alt="A song scored human"></div></section>
+<section class="yellow" id="install"><div class="eyebrow">Install</div><h2 class="serif" style="color:var(--ink);position:relative;z-index:2">Ready in<br>a minute.</h2>
+<div class="steps"><div><em class="serif">1</em><p>Add the free Violentmonkey add-on.</p><a href="https://addons.mozilla.org/firefox/addon/violentmonkey/">Firefox</a><a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">Chrome / Edge</a></div>
+<div><em class="serif">2</em><p>Press Install on each page that opens.</p><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js">Helper</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js">Computer</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js">Phone</a></div>
+<div><em class="serif">3</em><p>Play a song and tap the diamond.</p><a href="https://music.youtube.com">Open YouTube Music</a></div></div><p style="position:relative;z-index:2;font-size:13px;margin-top:28px;opacity:.7">Choose Computer or Phone, not both.</p></section>
+<section class="faq" id="faq"><h2 class="serif" style="font-size:clamp(40px,6vw,72px)">Questions</h2><h3>Is it an AI detector?</h3><p>No. It collects evidence and shows its work. It can be wrong, so treat it as a hint.</p><h3>Why does a song say 50?</h3><p>There was not enough evidence either way. Open the diamond to see what was missing.</p><h3>What does it send out?</h3><p>Lookups go straight from your browser to public sources. Nothing goes to the community list unless you report a song. No account, no tracking.</p><h3>Does it work on a phone?</h3><p>Yes, with Firefox for Android and the Phone version.</p></section>
+<footer>Unofficial. Not affiliated with YouTube or Google. · <a href="https://github.com/IZU2IZu/ytm-izu">Source</a> · <a href="https://izu-community.izu-community.workers.dev/">Community list</a></footer></html>
