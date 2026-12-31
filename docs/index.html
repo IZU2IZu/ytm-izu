@@ -5,7 +5,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Inter","Helvetica Neue",Arial,sans-serif}
 .serif{font-family:Georgia,"Playfair Display","Times New Roman",serif}
 header{display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;position:absolute;inset:0 0 auto 0;z-index:5}
-header b{font-size:22px;letter-spacing:.5px}header nav a{margin-left:28px;color:var(--ink);text-decoration:none;font-size:14px;padding-bottom:4px}header nav a:hover{border-bottom:2px solid var(--ink)}
+header b{font-size:22px;letter-spacing:.5px}header nav{display:flex;gap:4px;padding:5px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;box-shadow:0 6px 24px rgba(20,32,43,.14)}header nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:9px 18px;border-radius:999px;transition:background .2s}header nav a:hover{background:#14202b12}
 .tri{clip-path:polygon(0 0,100% 0,50% 100%)}.up{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2vw;padding:120px 5vw 60px;overflow:hidden}
 .hero .block{position:absolute;right:0;top:0;bottom:0;width:42%;background:linear-gradient(160deg,var(--teal),var(--blue) 55%,var(--rose));clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
@@ -15,15 +15,25 @@ h1 i{color:var(--rose);font-style:normal}
 .lead{max-width:430px;font-size:18px;margin:0 0 30px}
 .btn{display:inline-block;padding:16px 34px;background:var(--rose);color:#fff;text-decoration:none;font-size:15px;letter-spacing:.5px;transition:transform .2s}.btn:hover{transform:translateY(-3px)}
 .link{margin-left:22px;color:var(--ink);font-size:14px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--ink)}
-.shot{position:relative;z-index:2;justify-self:center}.shot img{display:block;width:min(430px,86vw);border-radius:18px;box-shadow:0 40px 90px rgba(20,32,43,.35)}
+.shot{position:relative;z-index:2;justify-self:center}
+.card{width:min(420px,86vw);background:#fff;border-radius:24px;padding:24px 26px 22px;box-shadow:0 40px 90px rgba(20,32,43,.28);color:var(--ink);font-size:13.5px;line-height:1.5;text-align:left}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start}.card small{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;opacity:.5}
+.card .num{font-family:Georgia,serif;font-size:68px;line-height:1;font-weight:700;letter-spacing:-.03em}.card .num sup{font-size:15px;font-weight:400;opacity:.45;letter-spacing:0;vertical-align:baseline;margin-left:4px;font-family:Inter,Arial,sans-serif}
+.pill{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;padding:7px 13px;border-radius:99px;color:#fff;margin-top:6px}
+.mini{position:relative;display:flex;height:16px;margin:18px 0 22px}.mini i{flex:1;clip-path:polygon(0 0,100% 0,50% 100%)}.mini i:nth-child(even){clip-path:polygon(50% 0,100% 100%,0 100%)}.mini u{position:absolute;top:-9px;width:0;height:0;border:6px solid transparent;border-top:9px solid var(--ink);transform:translateX(-6px);text-decoration:none}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts span{text-align:center;padding:9px 4px;border-radius:12px;background:#f1f3f8;font-weight:600;font-size:12px}
+.card p{margin:18px 0 6px}.card h6{margin:18px 0 6px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;opacity:.5;font-weight:600}
+.card .row{display:grid;grid-template-columns:40px 1fr;gap:6px;padding:8px 0;border-top:1px solid #14202b14}.card .row b{font-family:Georgia,serif;font-size:15px}
+.card .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px;font-weight:700}.card .tot b{font-family:Georgia,serif;font-size:22px}
+.tabs{display:flex;gap:10px;margin-bottom:22px;position:relative;z-index:2}.tabs button{font:600 14px Inter,Arial,sans-serif;padding:10px 20px;border-radius:99px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;transition:.2s}.tabs button.on{background:#fff;color:var(--ink)}
+.rosebg{flex-direction:column}
 .bits{position:absolute;inset:0;pointer-events:none}.bits i{position:absolute;display:block}
-.scale{display:flex;justify-content:center;gap:0;margin:0 auto;padding:70px 5vw 20px;max-width:1100px}.scale i{flex:1;aspect-ratio:1/.9;max-width:44px;clip-path:polygon(0 0,100% 0,50% 100%)}
-.scale i:nth-child(even){clip-path:polygon(50% 0,100% 100%,0 100%)}
-.cap{display:flex;justify-content:space-between;max-width:1100px;margin:0 auto;padding:0 5vw 70px;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.6}
+.scale{max-width:980px;margin:0 auto;padding:80px 5vw 0}.strip{display:flex;height:46px}.strip i{flex:1;clip-path:polygon(0 0,100% 0,50% 100%)}.strip i:nth-child(even){clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cap{display:flex;justify-content:space-between;max-width:980px;margin:14px auto 0;padding:0 5vw 80px;font-size:12px;letter-spacing:2px;text-transform:uppercase}.cap b{display:block;font-size:30px;letter-spacing:0;font-family:Georgia,serif;line-height:1}.cap span{display:block;opacity:.75;margin-top:4px}.cap div:nth-child(2){text-align:center}.cap div:last-child{text-align:right}
 .split{display:grid;grid-template-columns:1fr 1fr;min-height:92vh;align-items:center}
 .split>div{padding:80px 6vw}.rosebg{background:#f7b8bf;position:relative;overflow:hidden;display:grid;place-items:center;min-height:92vh}
 .rosebg:before{content:"";position:absolute;width:70%;aspect-ratio:1;background:#ee7f8b;clip-path:polygon(50% 0,100% 100%,0 100%);right:-12%;bottom:-18%}
-.rosebg img{position:relative;width:min(440px,84%);border-radius:18px;box-shadow:0 40px 90px rgba(20,32,43,.35)}
+.rosebg .card{position:relative}
 h2{font-size:clamp(44px,7vw,96px);line-height:.95;margin:12px 0 20px;letter-spacing:-.025em;font-weight:700;color:#1f5d57}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #14202b22;margin-top:34px}.three div{padding:22px 22px 0 0}.three b{display:block;font-size:15px;letter-spacing:1.5px;text-transform:uppercase}.three span{font-size:15px;opacity:.75}
 .yellow{background:#ffe637;padding:110px 5vw;position:relative;overflow:hidden}.yellow:after{content:"";position:absolute;right:-6%;top:-20%;width:42%;aspect-ratio:1;background:#ffd400;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -35,15 +45,29 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 <header><b class="serif">✦ IZU</b><nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">Questions</a></nav></header>
 <section class="hero"><div class="block"></div>
 <div style="position:relative;z-index:2"><div class="eyebrow">For YouTube Music · free</div><h1 class="serif">real<br>or <i>AI?</i></h1><p class="lead">A small diamond next to every song tells you whether a person or an AI made it, and shows every reason behind it.</p><a class="btn" href="#install">Get it free</a><a class="link" href="#how">How it works</a></div>
-<div class="shot"><img src="img/score.webp" alt="The score panel"></div></section>
-<div class="scale" id="how"><i style="background:#2fb89a"></i><i style="background:#37bd9a"></i><i style="background:#44b9a4"></i><i style="background:#4eb3ad"></i><i style="background:#4a9fd0"></i><i style="background:#5a8ee0"></i><i style="background:#7c83e0"></i><i style="background:#a17bd8"></i><i style="background:#c7788f"></i><i style="background:#e26f82"></i><i style="background:#f0707f"></i><i style="background:#f0707f"></i></div>
-<div class="cap"><span>0 · human</span><span>100 · AI</span></div>
+<div class="shot"><div class="card" data-k="ai"></div></div></section>
+<div class="scale" id="how"><div class="strip"></div></div>
+<div class="cap"><div><b>0</b><span>Human</span></div><div><b>50</b><span>Unclear</span></div><div><b>100</b><span>AI</span></div></div>
 <section class="split"><div><div class="eyebrow">The score</div><h2 class="serif">One number.<br>Every reason.</h2><p style="max-width:440px">Built from evidence you can check: YouTube's own AI label, public music databases and the words around the video. Tap the diamond to read every step.</p>
 <div class="three"><div><b>Auto-skip</b><span>Skip songs above a score you choose.</span></div><div><b>Report</b><span>One tap: AI or Human.</span></div><div><b>Your look</b><span>A switch for every effect.</span></div></div></div>
-<div class="rosebg"><img src="img/human.webp" alt="A song scored human"></div></section>
+<div class="rosebg"><div class="tabs"><button data-k="human" class="on">Human</button><button data-k="unclear">Unclear</button><button data-k="ai">AI</button></div><div class="card" id="demo"></div></div></section>
 <section class="yellow" id="install"><div class="eyebrow">Install</div><h2 class="serif" style="color:var(--ink);position:relative;z-index:2">Ready in<br>a minute.</h2>
 <div class="steps"><div><em class="serif">1</em><p>Add the free Violentmonkey add-on.</p><a href="https://addons.mozilla.org/firefox/addon/violentmonkey/">Firefox</a><a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">Chrome / Edge</a></div>
 <div><em class="serif">2</em><p>Press Install on each page that opens.</p><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js">Helper</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js">Computer</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js">Phone</a></div>
 <div><em class="serif">3</em><p>Play a song and tap the diamond.</p><a href="https://music.youtube.com">Open YouTube Music</a></div></div><p style="position:relative;z-index:2;font-size:13px;margin-top:28px;opacity:.7">Choose Computer or Phone, not both.</p></section>
 <section class="faq" id="faq"><h2 class="serif" style="font-size:clamp(40px,6vw,72px)">Questions</h2><h3>Is it an AI detector?</h3><p>No. It collects evidence and shows its work. It can be wrong, so treat it as a hint.</p><h3>Why does a song say 50?</h3><p>There was not enough evidence either way. Open the diamond to see what was missing.</p><h3>What does it send out?</h3><p>Lookups go straight from your browser to public sources. Nothing goes to the community list unless you report a song. No account, no tracking.</p><h3>Does it work on a phone?</h3><p>Yes, with Firefox for Android and the Phone version.</p></section>
-<footer>Unofficial. Not affiliated with YouTube or Google. · <a href="https://github.com/IZU2IZu/ytm-izu">Source</a> · <a href="https://izu-community.izu-community.workers.dev/">Community list</a></footer></html>
+<footer>Unofficial. Not affiliated with YouTube or Google. · <a href="https://github.com/IZU2IZu/ytm-izu">Source</a> · <a href="https://izu-community.izu-community.workers.dev/">Community list</a></footer><script>
+const COL=["#2fb89a","#4a8fe0","#a17bd8","#f0707f"],stops=[0,.4,.7,1];
+function col(t){t=Math.max(0,Math.min(1,t));let i=0;while(i<stops.length-2&&t>stops[i+1])i++;const a=(t-stops[i])/(stops[i+1]-stops[i]),h=x=>[1,3,5].map(k=>parseInt(COL[x].substr(k,2),16)),p=h(i),q=h(i+1);return"rgb("+p.map((v,k)=>Math.round(v+(q[k]-v)*a)).join(",")+")"}
+function tris(el,n){for(let k=0;k<n;k++){const i=document.createElement("i");i.style.background=col(k/(n-1));el.appendChild(i)}}
+tris(document.querySelector(".strip"),26);
+const D={
+human:{n:4,v:"Human",c:"#2fb89a",t:"Probably human: the artist has a Wikipedia article and music released years before the AI era.",r:[["50","start. Nothing is proven either way"],["−30","the artist has a Wikipedia article with a discography"],["−12","2 encyclopedia entries about this exact artist"],["−4","first released in 2016, before AI music"]]},
+unclear:{n:50,v:"Unclear",c:"#4a8fe0",t:"A real, released artist is on Apple Music. No AI sign was found, but nothing proves a human either.",r:[["50","start. Nothing is proven either way"],["−3","the name exists on the web outside YouTube"],["+3","this recording is from 2026, the AI era"]]},
+ai:{n:94,v:"AI",c:"#f0707f",t:"Very likely AI: the description names an AI tool and the artist exists nowhere else on the web.",r:[["50","start. Nothing is proven either way"],["+30","the description says it was made with an AI tool"],["+9","6 songs uploaded in one week"],["+8","no artist page anywhere outside YouTube"],["−3","a streaming listing exists"]]}};
+function draw(el,k){const d=D[k];el.innerHTML='<div class="top"><div><small>IZU score</small><div class="num">'+d.n+'<sup>/ 100</sup></div></div><div class="pill" style="background:'+d.c+'">'+d.v+'</div></div><div class="mini"><u style="left:'+d.n+'%"></u></div><div class="acts"><span>Re-check</span><span>Report</span><span>Auto-skip</span></div><p>'+d.t+'</p><h6>How the score was reached</h6>'+d.r.map(r=>'<div class="row"><b style="color:'+(r[0][0]=="−"?"#1f9d80":r[0][0]=="+"?"#e0566a":"inherit")+'">'+r[0]+'</b><span>'+r[1]+'</span></div>').join("")+'<div class="tot"><span>Score</span><b>'+d.n+' out of 100</b></div>';tris(el.querySelector(".mini"),26)}
+document.querySelectorAll(".card[data-k]").forEach(e=>draw(e,e.dataset.k));
+const demo=document.getElementById("demo");draw(demo,"human");
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x==b));draw(demo,b.dataset.k)});
+</script>
+</html>
