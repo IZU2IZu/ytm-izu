@@ -28,7 +28,7 @@ Userscripts for **YouTube Music**: an AI-vs-human score for the song that is pla
 
 Do not install the all-in-one and the phone script on the same device.
 
-**Not technical?** The [install page](https://izu2izu.github.io/ytm-izu/) has big buttons. There is also a browser extension (`ytm-izu-extension.zip` on the [Releases](../../releases) page) that needs no userscript manager; it is an early version, installed through the browser's developer mode until it is in the stores.
+**Not technical?** The [install page](https://izu-site.izu-community.workers.dev/) has big buttons. There is also a browser extension (`ytm-izu-extension.zip` on the [Releases](../../releases) page) that needs no userscript manager; it is an early version, installed through the browser's developer mode until it is in the stores.
 
 ## Using it
 
