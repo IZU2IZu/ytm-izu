@@ -53,6 +53,10 @@ h2{font-size:clamp(44px,7vw,96px);line-height:.95;margin:12px 0 20px;letter-spac
 .vial i{flex:1;margin-left:-3px;background:#ffffff10;clip-path:polygon(0 0,100% 0,50% 100%);transition:background .5s,filter .5s}.vial i:nth-child(even){clip-path:polygon(50% 0,100% 100%,0 100%)}.vial i.on{filter:drop-shadow(0 0 8px currentColor)}
 .gxb{margin-top:22px;font:600 14px Inter,Arial,sans-serif;padding:13px 26px;border:0;border-radius:99px;background:#fff;color:#14202b;cursor:pointer}.gxn{display:inline-block;margin-left:14px;opacity:.7;font-size:14px}
 .gx .cols div{border-color:#ffffff33}.gx .cols p{opacity:.78}
+.gxgrid{display:grid;grid-template-columns:230px 1fr;gap:6vw;margin-top:46px;align-items:start}.gxc{text-align:center}#tube{display:block;margin:0 auto;border-radius:20px;transition:filter .6s}.gxctl{display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap}.gxctl button{font:600 13px Inter,Arial,sans-serif;padding:11px 18px;border:0;border-radius:99px;background:#fff;color:#14202b;cursor:pointer}.gxctl button.alt{background:#ffffff22;color:#fff}.gxn{margin-top:14px;font-size:13px;opacity:.75;min-height:20px}
+.gxt .cols{grid-template-columns:1fr 1fr;margin-top:0}.gxt>p{margin:0 0 30px;max-width:620px;opacity:.88;font-size:18px}
+.gx h3.sub{font:700 38px Georgia,serif;margin:90px 0 8px}.zod{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-top:30px}.zod div{text-align:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9}.zod svg{width:100%;display:block;background:#ffffff08;border-radius:14px;margin-bottom:6px}.zod circle{animation:tw 3.2s ease-in-out infinite}@keyframes tw{50%{opacity:.3}}
+@media(max-width:900px){.gxgrid{grid-template-columns:1fr}.gxt .cols{grid-template-columns:1fr}.zod{grid-template-columns:repeat(3,1fr)}}
 .bits2{max-width:1180px;margin:0 auto;padding:110px 5vw}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}.cards div{background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(20,32,43,.06)}.cards b{display:block;font:700 18px Georgia,serif;margin-bottom:6px;color:#1f5d57}.cards p{margin:0;font-size:14.5px;opacity:.8;line-height:1.5}
 @media(max-width:900px){.cols{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cards{grid-template-columns:1fr}}
 .faq{max-width:900px;margin:0 auto;padding:100px 5vw}.faq h3{font-size:22px;margin:34px 0 6px}.faq p{margin:0;opacity:.75}
@@ -80,16 +84,18 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 <div><b>Waiting looks like waiting</b><p>While a check runs, the four corners glow one after another. When the answer arrives, the right ones stay lit.</p></div>
 </div></section>
 <section class="gx" id="galaxy"><div class="eyebrow">The galaxy bar</div><h2 class="serif">Every song<br>leaves a colour.</h2>
-<p style="max-width:560px;opacity:.85">A glass vial with metal caps sits under the cover. The song fills it like a liquid galaxy. When the song ends, one triangle keeps its colour. Press the button to play it.</p>
-<div class="vialw"><div class="vial" id="vial"></div><button class="gxb" id="gxb">Finish a song</button><span class="gxn" id="gxn">0 songs remembered</span></div>
+<div class="gxgrid"><div class="gxc"><canvas id="tube"></canvas><div class="gxctl"><button id="gxb">Finish a song</button><button id="gxf" class="alt">Fill it up</button><button id="gxr" class="alt">Empty</button></div><div class="gxn" id="gxn"></div></div>
+<div class="gxt"><p>A slim glass tube with metal caps. Its triangles wrap around it like a pole, turning slowly and climbing. The song fills it with a liquid galaxy, and when the song ends, one crystal keeps the song's colour. This is a live mock-up: press the buttons.</p>
 <div class="cols">
-<div><b>A memory made of colour</b><p>An empty triangle is used first, picked at random. When every triangle has a colour, the oldest one is repainted. A song you skip past halfway still leaves its colour.</p></div>
-<div><b>Stars where it matters</b><p>Where six triangles meet and all of them are filled, a star twinkles. Inside the vial live an indigo night sky, a drifting nebula, a gold constellation and falling gold dust.</p></div>
-<div><b>A fine elven frame</b><p>A thin silver and gold line, a crown of slender leaves, gems in the song's colour and an orbit ring give the bar its jewel look.</p></div>
-<div><b>Crystals you can throw</b><p>Floating shapes can be dragged, thrown, or clicked to shatter. A shattered crystal can come back as glossy black onyx with a few fixed stars.</p></div>
-<div><b>Space that blends in</b><p>Twinkling stars and rare constellations, including the 12 zodiac signs, only appear where you can see them. They fade out around the cover, the Up Next panel and the bottom bar.</p></div>
-<div><b>No black bars</b><p>The script looks at the video picture, finds the black bars at the sides or top and bottom, and cuts them away so only the picture shows.</p></div>
-</div></section>
+<div><b>A memory made of colour</b><p>An empty crystal is used first, picked at random. When every crystal has a colour, the oldest one is repainted. A song you skip past halfway still leaves its colour.</p></div>
+<div><b>The golden layer</b><p>Only when every crystal is filled, a golden layer fades in: a night sky at the top, magenta, violet, teal and amber veils, warm gold rising from the bottom tip, fine gold veins, a gold constellation with small glints, and gold dust drifting up.</p></div>
+<div><b>Stars where it matters</b><p>Where six triangles meet and all of them are filled, a star twinkles. The more crystals are filled, the more corners qualify.</p></div>
+<div><b>A fine elven frame</b><p>A thin silver and gold line, a crown of slender leaves, gems in the song's colour and an orbit ring give the bar its jewel look, with a soft glow in the song's colour.</p></div>
+<div><b>Crystals you can throw</b><p>Floating shapes can be dragged, thrown, or clicked to shatter. The colour pours out and falls into the liquid. A shattered crystal can come back as glossy black onyx.</p></div>
+<div><b>No black bars</b><p>The script looks at the video picture, finds black bars at the sides or at the top and bottom, and cuts them away so only the picture shows.</p></div>
+</div></div></div>
+<h3 class="sub">Constellations</h3><p style="max-width:640px;opacity:.85;margin:0">Rare constellations drift through the space around the page, always where you can see them and never behind the cover. Each one is a simplified stick figure of a zodiac sign, or random lines. The bar's own gold constellation is the first one here.</p>
+<div class="zod" id="zod"></div></section>
 <section class="bits2" id="details"><div class="eyebrow">Little things</div><h2 class="serif" style="font-size:clamp(40px,6vw,76px)">Small details,<br>done properly.</h2>
 <div class="cards">
 <div><b>Checks ahead</b><p>While one song plays, the next song is already being checked.</p></div>
@@ -179,11 +185,67 @@ document.getElementById("gal").innerHTML=G.map(g=>'<div>'+shape(g[0],g[1],3)+g[2
 
 // why / galaxy sections
 document.getElementById("ladder").innerHTML=[[5,"zero","4 lit","human"],[26,"low","3 lit","leaning human"],[50,"mid","2 lit","unclear"],[85,"high","1 lit","leaning AI"],[100,"full","0 lit","AI"]].map(g=>'<div>'+shape(g[1],g[0],3)+'<b>'+g[2]+'</b>'+g[3]+'</div>').join("");
-(function(){const v=document.getElementById("vial"),N=22,cells=[],age=[];let t=0,songs=0;
- for(let k=0;k<N;k++){const i=document.createElement("i");v.appendChild(i);cells.push(i);age.push(-1)}
- function paint(k){const h=Math.floor(Math.random()*340+10);age[k]=++t;cells[k].style.background="hsl("+h+",70%,60%)";cells[k].style.color="hsl("+h+",70%,60%)";cells[k].classList.add("on")}
- function finish(){songs++;const empty=age.map((a,k)=>a<0?k:-1).filter(k=>k>=0);let k;if(empty.length)k=empty[Math.floor(Math.random()*empty.length)];else k=age.indexOf(Math.min(...age));paint(k);document.getElementById("gxn").textContent=songs+(songs==1?" song":" songs")+" remembered"}
- for(let k=0;k<6;k++)finish();
- document.getElementById("gxb").onclick=finish})();
+
+// galaxy tube mock-up (geometry, colours and the gold layer follow the real script)
+(function(){
+const cv=document.getElementById("tube"),g=cv.getContext("2d"),DPR=Math.min(2,devicePixelRatio||1),CW=200,CH=480;
+cv.width=CW*DPR;cv.height=CH*DPR;cv.style.width=CW+"px";cv.style.height=CH+"px";g.scale(DPR,DPR);
+const N=6,ROWS=12,RH=40,TX=30,TY=26,TW=140,TH=428,R=TW/2-4,CX=TX+TW/2,DEL=Math.PI*2/N,P=ROWS*RH,TOTAL=ROWS*N*2;
+const fill={},age={};let tick=0,goldK=0,goldT=0,liq=0,hue=250,hueT=250;
+const stars=Array.from({length:70},()=>({u:Math.random(),v:Math.random(),r:.4+Math.random()*1.3,ph:Math.random()*6.28,sp:.6+Math.random()*1.6}));
+const CP=[[.3,.07],[.68,.14],[.45,.22],[.72,.31],[.28,.4],[.6,.5],[.34,.62],[.7,.72],[.45,.83],[.62,.93]],CL=[[0,2],[2,1],[2,3],[3,5],[4,5],[5,6],[6,7],[7,8],[8,9]];
+window.__vialCP=[CP,CL];
+function count(){return Object.keys(fill).length}
+function finish(h){const all=[];for(let r=0;r<ROWS;r++)for(let k=0;k<N;k++)for(let u=0;u<2;u++)all.push(r+"_"+k+"_"+u);
+ const empty=all.filter(c=>!(c in fill));let c;if(empty.length)c=empty[Math.floor(Math.random()*empty.length)];else c=all.reduce((a,b)=>age[a]<=age[b]?a:b);
+ fill[c]=h===undefined?hue:h;age[c]=++tick;hueT=Math.random()*340+10;if(count()>=TOTAL)goldT=1;label()}
+function label(){const n=count();document.getElementById("gxn").textContent=n+" of "+TOTAL+" crystals coloured"+(n>=TOTAL?" · golden layer on":"")}
+document.getElementById("gxb").onclick=()=>finish();
+let fi=0;document.getElementById("gxf").onclick=()=>{clearInterval(fi);fi=setInterval(()=>{if(count()>=TOTAL){clearInterval(fi);return}finish(Math.random()*340+10)},30)};
+document.getElementById("gxr").onclick=()=>{clearInterval(fi);for(const k in fill)delete fill[k];goldT=0;label()};
+for(let i=0;i<14;i++)finish(Math.random()*340+10);
+const X=t=>CX+R*Math.sin(t),C=t=>Math.cos(t);
+function rr(x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+function frame(ms){requestAnimationFrame(frame);if(!vis)return;const t=ms/1000,dt=Math.min(.1,t-last||.016);last=t;
+ hue+=(((hueT-hue+540)%360)-180)*Math.min(1,dt*2);cv.style.filter="drop-shadow(0 0 26px hsla("+Math.round(hue)+",75%,60%,.45))";
+ liq+=dt/11;if(liq>=1){liq=0;finish()}
+ goldK+=(goldT-goldK)*Math.min(1,dt*1.6);
+ g.clearRect(0,0,CW,CH);g.save();rr(TX,TY,TW,TH,16);g.clip();
+ const bg=g.createLinearGradient(TX,0,TX+TW,0);bg.addColorStop(0,"#070b22");bg.addColorStop(.5,"#101a44");bg.addColorStop(1,"#070b22");g.fillStyle=bg;g.fillRect(TX,TY,TW,TH);
+ const ly=TY+TH*(1-liq);if(liq>.005){const lg=g.createLinearGradient(0,ly,0,TY+TH);lg.addColorStop(0,"hsla("+hue+",65%,42%,.8)");lg.addColorStop(1,"hsla("+(hue+40)+",70%,18%,.95)");g.fillStyle=lg;g.fillRect(TX,ly,TW,TY+TH-ly);
+  g.fillStyle="hsla("+hue+",80%,80%,.6)";g.fillRect(TX,ly,TW,1.5);
+  for(const s of stars){const y=TY+s.v*TH;if(y<ly)continue;g.fillStyle="rgba(255,255,255,"+(.3+.5*Math.abs(Math.sin(t*s.sp+s.ph)))+")";g.beginPath();g.arc(TX+s.u*TW,y,s.r,0,6.28);g.fill()}}
+ const rot=t*.16,off=(t*7)%P;
+ for(let r=0;r<ROWS;r++){const y0=((r*RH-off)%P+P)%P+TY-RH;if(y0>TY+TH||y0+RH<TY)continue;
+  for(let k=0;k<N;k++)for(let u=0;u<2;u++){
+   const a=(r%2)*DEL/2+k*DEL+rot;let pts;
+   if(u==0)pts=[[a,y0],[a-DEL/2,y0+RH],[a+DEL/2,y0+RH]];else pts=[[a,y0],[a+DEL,y0],[a+DEL/2,y0+RH]];
+   const cs=pts.map(q=>C(q[0])),mn=Math.min(...cs);if(mn<.03)continue;
+   const al=Math.min(1,mn*3),av=(cs[0]+cs[1]+cs[2])/3,key=r+"_"+k+"_"+u,h=fill[key];
+   g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),q[1]):g.moveTo(X(q[0]),q[1]));g.closePath();
+   if(h!==undefined){g.fillStyle="hsla("+h+",68%,"+(22+36*av)+"%,"+.92*al+")";g.fill()}else{g.fillStyle="rgba(255,255,255,"+.045*al+")";g.fill()}
+   g.strokeStyle="rgba(255,255,255,"+(h!==undefined?.28:.16)*al+")";g.lineWidth=.8;g.lineJoin="round";g.stroke()}}
+ if(goldK>.01){const a=goldK,x=TX,y=TY,w=TW,h=TH;
+  const wg=g.createLinearGradient(0,y,0,y+h);wg.addColorStop(0,"hsla(232,55%,14%,"+.55*a+")");wg.addColorStop(.3,"hsla(282,48%,24%,"+.4*a+")");wg.addColorStop(.62,"hsla(335,58%,34%,"+.34*a+")");wg.addColorStop(1,"hsla(38,70%,42%,"+.4*a+")");g.fillStyle=wg;g.fillRect(x,y,w,h);
+  g.globalCompositeOperation="screen";const wing=[335,282,188,38];
+  for(let i=0;i<4;i++){const f=(i+.5)/4,by=y+f*h+Math.sin(t*.16+i*2.3)*h*.05,bx=x+w*(.5+.3*Math.sin(t*.12+i*1.9)),br=Math.max(w*1.4,h*.15),bgd=g.createRadialGradient(bx,by,0,bx,by,br);bgd.addColorStop(0,"hsla("+wing[i]+",70%,"+(58+i*3)+"%,"+.34*a+")");bgd.addColorStop(1,"hsla("+wing[i]+",70%,58%,0)");g.fillStyle=bgd;g.fillRect(x,by-br,w,br*2)}
+  const hem=g.createLinearGradient(0,y+h,0,y+h*.55);hem.addColorStop(0,"hsla(40,95%,62%,"+.5*a+")");hem.addColorStop(.35,"hsla(34,90%,50%,"+.2*a+")");hem.addColorStop(1,"hsla(36,90%,58%,0)");g.fillStyle=hem;g.fillRect(x,y+h*.55,w,h*.45);g.globalCompositeOperation="source-over";
+  g.lineWidth=.6;g.strokeStyle="rgba(246,214,150,"+.3*a+")";for(let v=0;v<3;v++){const vx=x+w*(.25+v*.25);g.beginPath();g.moveTo(vx,y+h*.08);g.bezierCurveTo(vx+w*.25,y+h*.3,vx-w*.25,y+h*.55,vx+w*(v-1)*.3,y+h*.95);g.stroke()}
+  g.strokeStyle="rgba(236,208,140,"+.5*a+")";g.beginPath();for(const[i,j]of CL){g.moveTo(x+CP[i][0]*w,y+CP[i][1]*h);g.lineTo(x+CP[j][0]*w,y+CP[j][1]*h)}g.stroke();
+  for(let i=0;i<CP.length;i++){const px=x+CP[i][0]*w,py=y+CP[i][1]*h,tw=.55+.45*Math.sin(t*(.9+i*.23)+i*1.7);g.fillStyle="rgba(250,226,160,"+(.55+.4*tw)*a+")";g.beginPath();g.arc(px,py,1.2+(i%3)*.5,0,6.28);g.fill();
+   if(i%3==0){const L=(3+3*tw)*(w/70+.5);g.strokeStyle="rgba(255,236,180,"+.8*tw*a+")";g.beginPath();g.moveTo(px-L,py);g.lineTo(px+L,py);g.moveTo(px,py-L);g.lineTo(px,py+L);g.stroke()}}
+  for(let i=0;i<40;i++){const sp=.012+(i%5)*.004,d0=(((i*.618+.37)-t*sp)%1+1)%1,dy=Math.pow(d0,.55),dx=(Math.sin(i*12.9898)*.5+.5)*.84+.08+Math.sin(t*.4+i)*.02,tw=.4+.6*Math.pow(.5+.5*Math.sin(t*(.7+(i%7)*.2)+i*2.1),2);g.fillStyle="rgba(250,222,150,"+(.4+.5*dy)*tw*a+")";g.beginPath();g.arc(x+dx*w,y+dy*h,.7+(i%4)*.3+dy*.4,0,6.28);g.fill()}}
+ const sh=g.createLinearGradient(TX,0,TX+TW,0);sh.addColorStop(0,"rgba(0,0,0,.28)");sh.addColorStop(.24,"rgba(0,0,0,0)");sh.addColorStop(.76,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.34)");g.fillStyle=sh;g.fillRect(TX,TY,TW,TH);
+ const st=(sx,sw,al)=>{const vg=g.createLinearGradient(0,TY+12,0,TY+TH-12);vg.addColorStop(0,"rgba(255,255,255,0)");vg.addColorStop(.1,"rgba(255,255,255,"+al+")");vg.addColorStop(.8,"rgba(255,255,255,"+al*.45+")");vg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=vg;rr(sx,TY+12,sw,TH-24,sw/2);g.fill()};
+ st(TX+TW*.14,Math.max(3,TW*.085),.26);st(TX+TW*.27,Math.max(1.5,TW*.025),.12);st(TX+TW*.8,Math.max(2,TW*.04),.1);
+ g.restore();
+ g.strokeStyle="rgba(255,255,255,.34)";g.lineWidth=1.4;rr(TX,TY,TW,TH,16);g.stroke();
+ for(const cy of[TY-10,TY+TH-6]){const mg=g.createLinearGradient(TX-6,0,TX+TW+6,0);mg.addColorStop(0,"#8c7b45");mg.addColorStop(.3,"#f4e7b8");mg.addColorStop(.7,"#cdb878");mg.addColorStop(1,"#7a6a3a");g.fillStyle=mg;rr(TX-6,cy,TW+12,16,7);g.fill()}
+}
+requestAnimationFrame(frame)})();
+(function(){const Z=[["Aries",[[.05,.75],[.35,.55],[.6,.42],[.95,.3]],[[0,1],[1,2],[2,3]]],["Taurus",[[0,.2],[.3,.5],[.5,.55],[.35,.85],[.8,.3],[1,.1]],[[0,1],[1,2],[1,3],[2,4],[4,5]]],["Gemini",[[.2,.05],[.42,.1],[.25,.4],[.45,.4],[.2,.75],[.5,.7],[.1,1],[.6,.95]],[[0,2],[2,4],[4,6],[1,3],[3,5],[5,7],[2,3]]],["Cancer",[[.5,.5],[.3,.15],[.8,.1],[.2,.9],[.75,.9]],[[0,1],[0,2],[0,3],[0,4]]],["Leo",[[.05,.85],[.15,.6],[.2,.4],[.3,.2],[.45,.1],[.5,.45],[.75,.35],[1,.5],[.72,.65]],[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7],[7,8],[8,5]]],["Virgo",[[.3,.95],[.4,.7],[.5,.5],[.25,.35],[.1,.2],[.7,.4],[.95,.25],[.55,.15]],[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[2,7]]],["Libra",[[.5,.05],[.1,.4],[.9,.45],[.3,.9],[.75,.95]],[[0,1],[0,2],[1,3],[2,4]]],["Scorpius",[[.95,.05],[.85,.2],[.7,.38],[.55,.5],[.45,.65],[.35,.82],[.2,.95],[.05,.85],[.05,.65],[1,.35]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[9,2]]],["Sagittarius",[[.3,.4],[.5,.3],[.7,.45],[.65,.7],[.35,.75],[.15,.55],[.85,.2],[.95,.5]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,2],[2,6],[2,7]]],["Capricornus",[[.05,.2],[.5,.1],[.95,.3],[.7,.8],[.35,.85],[.15,.5]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]],["Aquarius",[[.1,.2],[.3,.3],[.5,.2],[.65,.4],[.5,.55],[.7,.7],[.9,.6],[.4,.9]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[4,7]]],["Pisces",[[.05,.15],[.2,.08],[.28,.22],[.12,.28],[.45,.55],[.7,.65],[.9,.5],[.95,.7],[.8,.85]],[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6],[6,7],[7,8],[8,5]]]];
+ Z.unshift(["The bar's own",window.__vialCP[0],window.__vialCP[1]]);
+ document.getElementById("zod").innerHTML=Z.map((z,zi)=>{const P=z[1].map(q=>[10+q[0]*80,10+q[1]*80]);return '<div><svg viewBox="0 0 100 100">'+z[2].map(l=>'<line x1="'+P[l[0]][0]+'" y1="'+P[l[0]][1]+'" x2="'+P[l[1]][0]+'" y2="'+P[l[1]][1]+'" stroke="#ecd08c" stroke-opacity=".5" stroke-width=".7"/>').join("")+P.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(1.4+(i%3)*.5)+'" fill="#fae2a0" style="animation-delay:-'+((i*.7+zi*.4)%3).toFixed(1)+'s"/>').join("")+'</svg>'+z[0]+'</div>'}).join("")})();
 </script>
 </html>
