@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "YTM IZU",
+  "version": "1.0.0",
+  "description": "AI-vs-human score, auto-skip and a song-coloured galaxy theme for YouTube Music. No userscript manager needed.",
+  "host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_scripts": [
+    { "matches": ["https://music.youtube.com/*"], "js": ["relay.js"], "run_at": "document_start" },
+    { "matches": ["https://music.youtube.com/*"], "js": ["shim.js", "scripts/lookup.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://music.youtube.com/*"], "js": ["scripts/all.js", "scripts/phone.js"], "run_at": "document_idle", "world": "MAIN" }
+  ],
+  "browser_specific_settings": { "gecko": { "id": "ytm-izu@izu2izu.github.io", "strict_min_version": "128.0" } }
+}

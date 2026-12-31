@@ -28,6 +28,8 @@ Userscripts for **YouTube Music**: an AI-vs-human score for the song that is pla
 
 Do not install the all-in-one and the phone script on the same device.
 
+**Not technical?** The [install page](https://izu2izu.github.io/ytm-izu/) has big buttons. There is also a browser extension (`ytm-izu-extension.zip` on the [Releases](../../releases) page) that needs no userscript manager; it is an early version, installed through the browser's developer mode until it is in the stores.
+
 ## Using it
 
 - **Click / tap the diamond** for Details. The **Score** page shows how the score was reached and has the action buttons; the **Settings** page has the switches, auto-skip and sharing.
@@ -47,6 +49,8 @@ You can also add evidence-backed entries to [`lists/community.json`](lists/commu
 | Path | What it is |
 |---|---|
 | `ytm-izu-*.user.js` | The userscripts. They stay in the root because installed copies update from these exact addresses. |
+| `extension/` | Browser extension that bundles the scripts (`python3 extension/build.py` builds the zip). |
+| `docs/` | The simple install page (GitHub Pages). |
 | `versions.json` | Latest versions, used by the update notice. |
 | `lists/community.json` | Hand-reviewed community entries. |
 | `backends/sheet/` | Apps Script for your own shared Google Sheet. |
