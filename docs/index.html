@@ -34,7 +34,7 @@ h1 i{color:var(--rose);font-style:normal}
 .hint{text-align:center;font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.55;margin:-50px 0 38px}
 .play{max-width:1060px;margin:0 auto;padding:0 5vw 110px;display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
 .play .big svg{width:min(340px,70vw);display:block;margin:0 auto 18px;filter:drop-shadow(0 24px 30px rgba(20,32,43,.2))}.play h3{font:700 34px/1.1 Georgia,serif;margin:0 0 8px;text-align:center}.play .big p{margin:0 auto;max-width:360px;text-align:center;opacity:.75}
-.gal{--gap:#f7b8bf;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;position:relative;z-index:2;width:min(640px,94%)}.gal div{text-align:center;font-size:12.5px;font-weight:600;line-height:1.3}.gal svg{width:100%;display:block;filter:drop-shadow(0 10px 14px rgba(20,32,43,.18))}.gal small{display:block;font-weight:400;opacity:.7}
+.gal{--gap:#f7b8bf;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;position:relative;z-index:2;width:min(640px,94%)}.gal .leg{grid-column:1/-1;margin:14px 0 0;font-size:13px;line-height:1.7;text-align:left}.gal .leg b{display:inline-block;min-width:34px;font-family:Georgia,serif}.gal div{text-align:center;font-size:12.5px;font-weight:600;line-height:1.3}.gal svg{width:100%;display:block;filter:drop-shadow(0 10px 14px rgba(20,32,43,.18))}.gal small{display:block;font-weight:400;opacity:.7}
 @media(max-width:820px){.play{grid-template-columns:1fr}}
 .cap{display:flex;justify-content:space-between;max-width:980px;margin:14px auto 0;padding:0 5vw 80px;font-size:12px;letter-spacing:2px;text-transform:uppercase}.cap b{display:block;font-size:30px;letter-spacing:0;font-family:Georgia,serif;line-height:1}.cap span{display:block;opacity:.75;margin-top:4px}.cap div:nth-child(2){text-align:center}.cap div:last-child{text-align:right}
 .split{display:grid;grid-template-columns:1fr 1fr;min-height:92vh;align-items:center}
@@ -84,11 +84,11 @@ const W=60,H=52,CELLS={
  low:{c:[[0,0,"u","g"],[1,0,"d","m"],[2,0,"u","n"],[3,0,"d","m"],[4,0,"u","x"],[2,1,"d","m"]],ic:[],dy:0},
  mid:{c:[[0,0,"u","g"],[1,0,"d","m"],[2,0,"u","n"],[3,0,"d","m"],[4,0,"u","x"]],ic:[],dy:26},
  high:{c:[[2,0,"u","n"],[1,1,"u","g"],[2,1,"d","m"],[3,1,"u","x"]],ic:[],dy:0},
- full:{c:[[1,1,"u","g"],[2,1,"d","n"],[3,1,"u","x"]],ic:[["chip",2,0,.62,1]],dy:0},
+ full:{c:[[1,1,"u","g"],[2,1,"d","n"],[3,1,"u","x"]],ic:[["chip",2,0,.5,.55]],dy:0},
  human:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[1,1,"d","m"],[2,1,"u","n"],[3,1,"d","m"],[4,1,"u","x"]],ic:[["head",2,0,.6,.9]],dy:0,lab:"ss"},
- aivoice:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[1,1,"d","m"],[2,1,"u","n"],[3,1,"d","m"],[4,1,"u","x"]],ic:[["chip",2,0,.5,.9]],dy:0,lab:"ss"},
- mix:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[1,1,"d","m"],[2,1,"u","n"],[3,1,"d","m"],[4,1,"u","x"]],ic:[["mix",2,0,.8,.9]],dy:0,lab:"Mix"},
- voca:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[4,1,"u","x"]],ic:[["voca",2,0,.8,.9]],trap:1,dy:0,lab:"vocaloid"}};
+ aivoice:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[1,1,"d","m"],[2,1,"u","n"],[3,1,"d","m"],[4,1,"u","x"]],ic:[["chip",2,0,.42,.8]],dy:0,lab:"ss"},
+ mix:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[1,1,"d","m"],[2,1,"u","n"],[3,1,"d","m"],[4,1,"u","x"]],ic:[["mix",2,0,.7,.8]],dy:0,lab:"Mix"},
+ voca:{c:[[1,0,"u","m"],[3,0,"u","m"],[0,1,"u","g"],[4,1,"u","x"]],ic:[["voca",2,0,.45,.75]],trap:1,dy:0,lab:"vocaloid"}};
 function mixw(rgb,t){const v=rgb.match(/\d+/g).map(Number);return"rgb("+v.map(x=>Math.round(x+(255-x)*t)).join(",")+")"}
 function shape(key,n,x3){
   const d=CELLS[key],base=col(n/100),F={m:base,l:mixw(base,.5),n:mixw(base,.78)};
@@ -130,7 +130,7 @@ sc.addEventListener("keydown",e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,A
 addEventListener("resize",()=>{const c=cur;cur=-1;setScore(c)});
 setScore(50);
 // shape gallery
-const G=[["zero",0,"Human","proven human"],["low",26,"Leaning human",""],["mid",50,"Unclear",""],["high",85,"Leaning AI",""],["full",100,"AI","proven AI"],["human",12,"Human voice",""],["aivoice",88,"AI voice",""],["mix",50,"Mix","human and AI"],["voca",60,"Vocaloid","synthetic voice"]];
-document.getElementById("gal").innerHTML=G.map(g=>'<div>'+shape(g[0],g[1],3)+g[2]+(g[3]?'<small>'+g[3]+'</small>':'')+'</div>').join("");
+const G=[["zero",0,"Human","proven human"],["low",26,"Leaning human",""],["mid",50,"Unclear",""],["high",85,"Leaning AI",""],["full",100,"AI","proven AI"],["human",12,"Human, self set","you marked it"],["aivoice",88,"AI, self set","you marked it"],["mix",50,"Mix","human and AI"],["voca",60,"Vocaloid","synthetic voice"]];
+document.getElementById("gal").innerHTML=G.map(g=>'<div>'+shape(g[0],g[1],3)+g[2]+(g[3]?'<small>'+g[3]+'</small>':'')+'</div>').join("")+'<p class="leg"><b>ss</b> self set: you marked the song yourself.<br><b>x3</b> the song was played 3 times, counted in your Google Sheet.</p>';
 </script>
 </html>
