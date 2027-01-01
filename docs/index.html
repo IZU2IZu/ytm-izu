@@ -93,8 +93,57 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 #suggest textarea{min-height:130px;resize:vertical}#suggest textarea:focus,#suggest input:focus{border-color:var(--teal);box-shadow:0 0 0 4px #2fb89a26}
 #suggest .row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}#suggest button{font:600 15px Inter,Arial,sans-serif;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:13px 28px;cursor:pointer;transition:transform .2s,opacity .2s}#suggest button:hover{transform:translateY(-1px)}#suggest button:disabled{opacity:.5;cursor:default}
 #suggest .cnt{font-size:13px;opacity:.5}#sgm{min-height:22px;font-size:14.5px;margin:0}#suggest .hp{position:absolute;left:-9999px;opacity:0}
+
+/* ===== IZU design language (standardised) =====
+   one column, one rhythm, one type scale, one button, one card */
+:root{--col:1140px;--gut:max(clamp(24px,5vw,64px),calc((100vw - var(--col))/2));--sec:clamp(72px,10vw,120px);--r:22px;--sh:0 12px 36px rgba(20,32,43,.07);--sh2:0 30px 70px rgba(20,32,43,.16);--deep:#1f5d57;--ease:cubic-bezier(.2,.7,.2,1)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+header{padding:20px var(--gut)}
+.hero{padding:120px var(--gut) 64px}
+.play,.bits2,.faq{max-width:none;margin:0;padding-left:var(--gut);padding-right:var(--gut)}
+.play{max-width:none;padding-bottom:var(--sec)}
+.why,.gx,.yellow,.bits2,.faq,#suggest{padding-top:var(--sec);padding-bottom:var(--sec);padding-left:var(--gut);padding-right:var(--gut)}
+.split>div:first-child{padding-left:var(--gut);padding-right:4vw}
+footer{padding:48px var(--gut) 56px}
+h2{font-size:clamp(38px,5.2vw,68px);line-height:1.03;margin:14px 0 22px;letter-spacing:-.02em}
+#suggest h2,.yellow h2{font-size:clamp(38px,5.2vw,68px)}
+.eyebrow{display:flex;align-items:center;gap:10px;font:600 12px/1 Inter,Arial,sans-serif;letter-spacing:.22em;opacity:.8}
+.eyebrow:before{content:"";width:11px;height:10px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.8}
+.hero .eyebrow{opacity:.7}
+/* one button system */
+.btn,#suggest button,.steps a{font:600 15px/1 Inter,Arial,sans-serif;letter-spacing:.01em;border-radius:99px;transition:transform .25s var(--ease),box-shadow .25s,background .25s,color .25s}
+.btn{padding:17px 32px;background:var(--ink);box-shadow:0 10px 24px rgba(20,32,43,.2)}.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(20,32,43,.26)}
+.link{border-bottom-width:1.5px;font-weight:600;letter-spacing:.14em}
+.steps a{padding:11px 18px;border:1.5px solid var(--ink);margin:12px 10px 0 0;color:var(--ink)}.steps a:hover{background:var(--ink);color:#fff;transform:translateY(-1px)}
+.steps div{border-top-width:2px}.steps em{font-size:48px}.steps p{margin:10px 0 0}
+/* one card */
+.cards div,.izp .pc,.izl{border-radius:var(--r);box-shadow:var(--sh)}
+.cards div{padding:24px;transition:transform .3s var(--ease),box-shadow .3s}.cards div:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.cards b{font-size:19px}
+/* nav */
+header nav a{transition:background .2s,color .2s}header nav a.on{background:var(--ink);color:#fff}
+/* FAQ accordion */
+.faq{background:var(--paper)}.acc{margin-top:30px;border-top:1.5px solid #14202b22}
+.acc details{border-bottom:1.5px solid #14202b22}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:600 20px/1.3 Inter,Arial,sans-serif}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:after{content:"+";font:300 30px/1 Inter,Arial,sans-serif;color:var(--deep);transition:transform .3s var(--ease);flex:none}
+.acc details[open] summary:after{transform:rotate(45deg)}
+.acc summary:hover{color:var(--deep)}
+.acc p{margin:0;padding:0 0 26px;max-width:680px;opacity:.78;animation:fadein .4s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:.78;transform:none}}
+/* suggestion box: same column as everything else */
+#suggest{background:#fff}#suggest .w{max-width:none;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,90px);align-items:start}
+#suggest .w>div:first-child h2{margin-top:14px}#suggest p.l{max-width:380px}
+#suggest textarea,#suggest input[type=text]{border-radius:16px}
+@media(max-width:800px){#suggest .w{grid-template-columns:1fr}}
+/* focus + motion */
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,.scale:focus-visible{outline:3px solid #2fb89a;outline-offset:3px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.hero{padding-top:110px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
 </style>
-<header><a class="serif brandlink" href="#izu" id="izub"><b>✦ IZU</b></a><nav><a href="#how">How it works</a><a href="#why">Design</a><a href="#install">Install</a><a href="#faq">Questions</a></nav></header>
+<header><a class="serif brandlink" href="#izu" id="izub"><b>✦ IZU</b></a><nav><a href="#how">How it works</a><a href="#why">Design</a><a href="#install">Install</a><a href="#faq">Questions</a><a href="#suggest">Ideas</a></nav></header>
 <section class="hero"><div class="block"></div>
 <div style="position:relative;z-index:2"><div class="eyebrow">For YouTube Music · free</div><h1 class="serif">real<br>or <i>AI?</i></h1><p class="lead">A small diamond next to every song tells you whether a person or an AI made it, and shows every reason behind it.</p><a class="btn" href="#install">Get it free</a><a class="link" href="#how">How it works</a></div>
 <div class="shot"><div class="card" data-k="ai"></div></div></section>
@@ -127,7 +176,7 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 <div><b>No black bars</b><p>The script looks at the video picture, finds black bars at the sides or at the top and bottom, and cuts them away so only the picture shows.</p></div>
 </div></div></div>
 <p class="hintx">Stars appear when you least expect them.</p></section>
-<section class="bits2" id="details"><div class="eyebrow">Little things</div><h2 class="serif" style="font-size:clamp(40px,6vw,76px)">Small details,<br>done properly.</h2>
+<section class="bits2" id="details"><div class="eyebrow">Little things</div><h2 class="serif">Small details,<br>done properly.</h2>
 <div class="cards">
 <div><b>Checks ahead</b><p>While one song plays, the next song is already being checked.</p></div>
 <div><b>Auto-skip</b><p>Songs that score at or above the number you pick are skipped for you.</p></div>
@@ -146,7 +195,7 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 <div class="steps"><div><em class="serif">1</em><p>Add the free Violentmonkey add-on.</p><a href="https://addons.mozilla.org/firefox/addon/violentmonkey/">Firefox</a><a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">Chrome / Edge</a></div>
 <div><em class="serif">2</em><p>Press Install on each page that opens.</p><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-lookup.user.js">Helper</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-all-in-one.user.js">Computer</a><a href="https://raw.githubusercontent.com/IZU2IZu/ytm-izu/main/ytm-izu-phone.user.js">Phone</a></div>
 <div><em class="serif">3</em><p>Play a song and tap the diamond.</p><a href="https://music.youtube.com">Open YouTube Music</a></div></div><p style="position:relative;z-index:2;font-size:13px;margin-top:28px;opacity:.7">Choose Computer or Phone, not both.</p></section>
-<section class="faq" id="faq"><h2 class="serif" style="font-size:clamp(40px,6vw,72px)">Questions</h2><h3>Is it an AI detector?</h3><p>No. It collects evidence and shows its work. It can be wrong, so treat it as a hint.</p><h3>Why does a song say 50?</h3><p>There was not enough evidence either way. Open the diamond to see what was missing.</p><h3>What does it send out?</h3><p>Lookups go straight from your browser to public sources. Nothing goes to the community list unless you report a song. No account, no tracking.</p><h3>Does it work on a phone?</h3><p>Yes, with Firefox for Android and the Phone version.</p></section>
+<section class="faq" id="faq"><div class="eyebrow">Questions</div><h2 class="serif">Good to know.</h2><div class="acc"><details><summary>Is it an AI detector?</summary><p>No. It collects evidence and shows its work. It can be wrong, so treat it as a hint.</p></details><details><summary>Why does a song say 50?</summary><p>There was not enough evidence either way. Open the diamond to see what was missing.</p></details><details><summary>What does it send out?</summary><p>Lookups go straight from your browser to public sources. Nothing goes to the community list unless you report a song. No account, no tracking.</p></details><details><summary>Does it work on a phone?</summary><p>Yes, with Firefox for Android and the Phone version.</p></details></div></section>
 <div id="izu" aria-hidden="true"><div class="top"><a href="#" id="izuback">&larr; Back to the site</a><button id="izux" aria-label="Close">&#10005;</button></div>
 <div class="iz"><h1>IZ<i>U</i></h1><p class="tag">A convenient life is a better lived life.</p><div class="izsc" id="izsc"></div>
 <section><h2>What is IZU?</h2>
@@ -167,7 +216,7 @@ footer{padding:30px 5vw 60px;font-size:13px;opacity:.6;text-align:center}footer 
 <div class="izl"><img src="img/silver-tipped.webp" alt="Silver-tipped Production"><p><b class="serif" style="font-size:24px;display:block;margin-bottom:6px">Made by Silver-tipped Production</b>IZU and the tools under it are built and looked after by Silver-tipped Production. The source, the issue tracker and every release live on GitHub.<br><a href="https://github.com/IZU2IZu/ytm-izu" style="font-weight:600;color:#1f5d57">github.com/IZU2IZu/ytm-izu</a></p></div>
 <p style="text-align:center"><a class="go" href="#suggest" style="font-weight:700;color:#1f5d57">Have an idea? Tell us &rarr;</a></p>
 <div class="izf"><a href="#" id="izuback2">&larr; Back to the site</a></div></div></div>
-<section id="suggest"><div class="w"><h2>Got an idea?</h2><p class="l">Tell us what would make life a little easier. No account needed. Every note is read.</p>
+<section id="suggest"><div class="w"><div><div class="eyebrow">Ideas</div><h2 class="serif">Got an idea?</h2><p class="l">Tell us what would make life a little easier. No account needed. Every note is read.</p></div>
 <form id="sgf" autocomplete="off"><textarea id="sgt" maxlength="600" placeholder="Your idea, a bug, or a song it got wrong" aria-label="Your suggestion"></textarea>
 <input type="text" id="sgc" maxlength="120" placeholder="Email or name (optional, only if you want a reply)" aria-label="Contact, optional">
 <input type="text" class="hp" id="sgw" tabindex="-1" aria-hidden="true">
@@ -371,5 +420,9 @@ b.disabled=true;m.textContent='Sending…';
 fetch('https://izu-community.izu-community.workers.dev/suggest',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({text:v,contact:document.getElementById('sgc').value,website:document.getElementById('sgw').value})})
 .then(function(r){if(r.ok){t.value='';n.textContent='0 / 600';m.textContent='Thank you. It has been received.'}else{m.textContent=r.status==429?'That is enough for today. Please try again tomorrow.':'Could not send. Please try again.';b.disabled=false;return}setTimeout(function(){b.disabled=false},4000)})
 .catch(function(){m.textContent='Could not send. Please check your connection.';b.disabled=false})})})();
+
+(function(){var links=[].slice.call(document.querySelectorAll('header nav a'));var map=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+var ids={"#how":1};function tick(){var y=innerHeight*.35,cur=-1;map.forEach(function(el,i){if(el&&el.getBoundingClientRect().top<y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
+addEventListener('scroll',tick,{passive:true});tick()})();
 </script>
 </html>
