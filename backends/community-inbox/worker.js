@@ -81,13 +81,15 @@ function adminPage() {
 button{cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:7px 8px;border-bottom:1px solid #ffffff1a;text-align:left;vertical-align:top}th{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.6}
 tr.conflict{background:#5a2a2a55}tr.review{background:#5a4a1a55}tr.auto{background:#1f4a2f55}.ai{color:#ff9a8a}.human{color:#8ae6b4}code{font-size:11px;opacity:.7}</style>
 <main><h1>IZU admin</h1><div id=login><input id=key type=password placeholder="admin key" size=36> <button id=go>Open</button> <span id=msg></span></div>
-<div id=app style="display:none"><select id=flt><option value="todo">Needs a decision</option><option value="all">Everything</option><option value="accepted">Accepted</option></select> <button id=ref>Refresh</button> <span id=cnt></span>
+<div id=app style="display:none"><select id=flt><option value="todo">Needs a decision</option><option value="all">Everything</option><option value="accepted">Accepted</option><option value="sug">Suggestions</option></select> <button id=ref>Refresh</button> <span id=cnt></span>
 <table id=t></table></div></main>
 <script>
 const $=(i)=>document.getElementById(i);let K=sessionStorage.getItem('izuk')||'';
 const E=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{authorization:'Bearer '+K,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});if(r.status===401){$('login').style.display='';$('app').style.display='none';$('msg').textContent='wrong key';sessionStorage.removeItem('izuk');throw 0}return r.json()}
-async function load(){const d=await api('/admin/api/list');$('login').style.display='none';$('app').style.display='';const f=$('flt').value;
+async function load(){$('login').style.display='none';$('app').style.display='';const f=$('flt').value;
+if(f==='sug'){const q=await api('/admin/api/suggestions');$('cnt').textContent=q.rows.length+' shown';$('t').innerHTML='<tr><th>When</th><th>Suggestion</th><th>Contact</th></tr>'+q.rows.map((r)=>'<tr><td>'+E(new Date(r.ts).toISOString().slice(0,16).replace('T',' '))+'</td><td>'+E(r.text)+'</td><td>'+E(r.contact||'-')+'</td></tr>').join('');return}
+const d=await api('/admin/api/list');
 const acc=(r)=>r.review==='approved'||(r.status==='auto'&&r.review==='');const rows=d.rows.filter((r)=>f==='all'||(f==='accepted'?acc(r):(!acc(r)&&r.review!=='rejected')));
 $('cnt').textContent=rows.length+' shown';
 $('t').innerHTML='<tr><th>Status</th><th>Type</th><th>Name</th><th>Channel</th><th>Devices</th><th>Score</th><th>Evidence</th><th>Review</th></tr>'+rows.map((r)=>'<tr class="'+E(r.status)+'"><td>'+E(r.status)+'</td><td class="'+E(r.type)+'">'+E(r.type)+' ('+r.ai_n+' ai / '+r.human_n+' human)</td><td>'+E(r.name)+'</td><td><code>'+E(r.cid)+'</code></td><td>'+r.devices+'</td><td>'+r.avg+'</td><td>'+E(r.ev)+'</td><td>'+E(r.review||'-')+'<br><button data-c="'+E(r.cid)+'" data-v="approved">approve</button> <button data-c="'+E(r.cid)+'" data-v="rejected">reject</button> <button data-c="'+E(r.cid)+'" data-v="">clear</button> <button data-c="'+E(r.cid)+'" data-v="delete">delete reports</button></td></tr>').join('')}
@@ -113,10 +115,21 @@ export default {
     const db = env.DB, url = new URL(req.url);
     try {
       if (req.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST", "access-control-allow-headers": "content-type" } });
+      if (url.pathname === "/suggest" && req.method === "POST") {
+        let o = null; try { o = JSON.parse(await req.text()); } catch (e) {}
+        const msg = clean(o && o.text, 600), contact = clean(o && o.contact, 120);
+        if (o && o.website) return txt("ok");                                   // honeypot
+        if (msg.length < 5) return txt("rejected: too short", 400);
+        const ipH = await sha((req.headers.get("cf-connecting-ip") || "") + (env.SALT || ""));
+        if (!(await bump(db, "sg:" + today(), 300)) || !(await bump(db, "sg:" + ipH, 5))) return txt("rejected: limit", 429);
+        await db.prepare("INSERT INTO suggestions (ts, text, contact, iph) VALUES (?,?,?,?)").bind(Date.now(), msg, contact, ipH).run();
+        return txt("ok");
+      }
       if (url.pathname === "/admin" && req.method === "GET") return adminPage();
       if (url.pathname.startsWith("/admin/api/")) {
         if (!(await adminAuth(req, env, db))) return new Response("unauthorized", { status: 401 });
         if (url.pathname === "/admin/api/list") return json({ rows: ((await db.prepare("SELECT * FROM candidates ORDER BY CASE status WHEN 'conflict' THEN 0 WHEN 'review' THEN 1 WHEN 'pending' THEN 2 ELSE 3 END, updated DESC LIMIT 1000").all()).results) || [] });
+        if (url.pathname === "/admin/api/suggestions") return json({ rows: ((await db.prepare("SELECT id, ts, text, contact FROM suggestions ORDER BY ts DESC LIMIT 200").all()).results) || [] });
         if (url.pathname === "/admin/api/review" && req.method === "POST") {
           const b = await req.json(), cid = String(b.cid || "");
           if (!/^UC[0-9A-Za-z_-]{22}$/.test(cid)) return txt("bad", 400);
